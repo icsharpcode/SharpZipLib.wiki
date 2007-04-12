@@ -19,7 +19,7 @@
 * Limited FxCop cleanups
 * TarArchive and others made IDisposable.
 * TarOutputStream end-of-file garbage data problem fixed.
-* Zip archive no longer performs zero byte writes which cause can problems.
+* Zip archive no longer performs zero byte writes which can cause problems.
 * A bundle of minor bug fixes particularly in the Zip area.
 * Enhanced ZIP testing facilities to allow feedback.
 
@@ -30,6 +30,7 @@
 * ZIP-513 HttpResponse exception when writing 0 bytes.
 * ZIP-506 Decryption fails for entry with extended time.
 * ZIP-174 Exception on zero length entries.
+
 
 # Changes for v0.84 release
 * When skipping to an entry in a Zip file data is no longer read.
