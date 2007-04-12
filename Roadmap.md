@@ -1,6 +1,6 @@
 Post 0.85
 
-* Tidy up builds. Incorporate SVN version info. Use 2.0 and MSBuild?
+* Tidy up builds. Complete incorporation of SVN version info. Switch to using MSBuild and .NET 2.0
 * Complete refactoring of encryption code for Zip files
 * Rework so CF/WINCE can use encryption
 * Fix any existing and new bugs from the release
@@ -16,7 +16,7 @@ Longer term
 
 Features to consider adding
 
-* PKZIP style unicode string extensions once how this works is finalised
+* Complete unicode string extensions once detail is finalised
 * Deflate64
 * Better examples esp in memory zip handling plus cleaning up buffer use in current samples
 * VB Samples are particularly sad at the moment.
