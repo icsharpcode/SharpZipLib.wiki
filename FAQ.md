@@ -39,7 +39,7 @@ Remove the path portion of the filename used to create a ZipEntry before it is a
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
 `{{
    int size;
-   byte[] data = new byte[2048];
+   byte&#0091;&#0093; data = new byte&#0091;2048&#0093;;
 
 
    do
@@ -53,7 +53,7 @@ When reading from streams you should keep reading until the end of the stream ha
 Using code similar to that shown below will do the job.
 `{{
    int size;
-   byte[] data = new byte[2048];
+   byte&#0091;&#0093; data = new byte&#0091;2048&#0093;;
 
 
    do
@@ -97,6 +97,7 @@ try
 `{{new InflaterInputStream(stream, new Inflater(true));`}}
 
 The first form does gzip the second does deflate.
+
 
 
 ### Some handy non FAQ information (Zip file formats)
