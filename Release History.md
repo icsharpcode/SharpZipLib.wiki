@@ -1,3 +1,15 @@
+# Changes for v0.85.2 release
+* Minor tweaks for CF, ZipEntryFactory and ZipFile.
+* Fix for zip testing and Zip64 local header patching.
+* FastZip revamped to handle file attributes on extract + other fixes
+* Null ref in path filter fixed.
+* Extra data handling fixes
+* Revamped build and conditional compilation handling
+* Many bug fixes for Zip64.
+* Minor improvements to C# samples.
+* ZIP-1341 Non ascii zip password handling fix.
+* ZIP-355 Fix for zip compression problem at low levels
+
 # Changes for v0.85.1.271 release
 * BREAKING CHANGE: Zip name transform implementations and other classes no longer directly support absolute/non-relative paths.
 * Update to Compact Framework handling to cater for CF 2.0 as well as 1.0 (minus encryption for 1.0)
