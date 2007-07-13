@@ -25,3 +25,4 @@ Features to consider adding
 * LZMA compression (7Zip)
 * LZO compression
 * Strong encryption: WinZip style AES encryption, and PKZIP also.
+* PPMD support
