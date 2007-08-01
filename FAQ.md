@@ -38,29 +38,13 @@ Remove the path portion of the filename used to create a ZipEntry before it is a
 **My decompressed files are invalid whats wrong?**{BR}
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
 `{{
-   int size;
-   byte&#0091;&#0093; data = new byte&#0091;2048&#0093;;
-
-
-   do
-   {
-      size = stream.Read(data, 0, data.Length);
-      file.Write(data, 0, size);
-   } while (size > 0);
+   StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
 `}}
 
 **How do I process a large file without using lots of memory?**{BR}
 Using code similar to that shown below will do the job.
 `{{
-   int size;
-   byte&#0091;&#0093; data = new byte&#0091;2048&#0093;;
-
-
-   do
-   {
-      size = stream.Read(data, 0, data.Length);
-      file.Write(data, 0, size);
-   } while (size > 0);
+   StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
 `}}
 
 **I get an exception Wrong Local Header Signature what is wrong?**{BR}
@@ -74,7 +58,8 @@ This should happen automatically in most cases. The key is to set the appropriat
 
 **Can I create TAR entries with long filenames?**{BR}
 Yes, the library supports GNU extensions that allow long filenames. This happens automatically when a long name is detected.
-How do I add an empty folder to a Zip file?
+
+**How do I add an empty folder to a Zip file?**{BR}
 
 Create an entry whose name has a trailing slash ('/') character and add it to the Zip file.
 `{{
