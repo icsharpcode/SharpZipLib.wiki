@@ -8,9 +8,10 @@ SVN access is via svn://sharpdevelop.net/sharpziplib/trunk, see the main wiki fo
 
 You can read the following wiki entry regarding instructions for using svn:
 
-http://wiki.sharpdevelop.net/default.aspx/SharpDevelop.UsingTheRepository (Link to be updated)
+http://wiki.sharpdevelop.net/AccessingTheRepository.ashx
 
 You just need to replace the URL given there with the sharpziplib one above and then you're all set up.
+
 
 
 # File Formats
