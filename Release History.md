@@ -10,6 +10,7 @@
 * ZIP-1341 Non ascii zip password handling fix.
 * ZIP-355 Fix for zip compression problem at low levels
 
+
 # Changes for v0.85.1.271 release
 * BREAKING CHANGE: Zip name transform implementations and other classes no longer directly support absolute/non-relative paths.
 * Update to Compact Framework handling to cater for CF 2.0 as well as 1.0 (minus encryption for 1.0)
