@@ -1,10 +1,9 @@
-Post 0.85
-
+# Shorter Term
 * Tidy up builds. Complete incorporation of SVN version info. Switch to using MSBuild and .NET 2.0
 * Complete refactoring of encryption code for Zip files
 * Rework so CF/WINCE can use encryption again
 
-Features to consider adding
+# Features to consider adding
 
 * Documentation on library use, FAQ etc.
 * Complete unicode string extensions once detail is finalised
