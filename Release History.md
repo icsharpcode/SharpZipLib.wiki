@@ -1,3 +1,17 @@
+# Changes for v0.85.3 release
+
+* Encrypting stored entries no longer consumes arbitrary amounts of memory.
+* DeflatorOutputStream now uses CryptoTransform
+* ZipInputStream detection of invalid sizes improved.
+* ZipHelperStream reading end of stream values now correctly handled
+* ZipHelperStream now supports reading/writing data descriptors.
+* ZipFile testing data now handles data descriptors.
+* ZipFile adding entries now correctly handles data descriptors.
+* ZipFile now defaults to dynamic use of Zip64.
+* ZipEntryFactory class made public and bugs fixed.
+* ZipEntry DateTime handling cleaned up - Zero is treated as fixed low value and high values checked and handled.
+*Added progress event handling to FastZip.
+
 # Changes for v0.85.2 release
 * Minor tweaks for CF, ZipEntryFactory and ZipFile.
 * Fix for zip testing and Zip64 local header patching.
