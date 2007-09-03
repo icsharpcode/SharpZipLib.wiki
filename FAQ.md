@@ -30,6 +30,10 @@ See the framework class library help for more information.
 **Windows XP explorer doesnt show my files, whats wrong?**{BR}
 To allow the windows built in Zip handling to show details in a Zip file the entries must use relative paths. A relative path should start with a name like example.txt or subdir/a.dat.
 
+The other cause of problems is Zip64 extensions which allow a very large number of files and very large files to be compressed.  However XP doesnt understand Zip64 and will complain.
+
+Within the library when creating entries try to ensure that the size of entries is set before they are added to the archive.  This ensures the correct format is used.  If you cant do this then a fallback is the UseZip64 property which can be used to turn this off.  The downside is that if a large file is encountered then archive creation will fail.
+
 **How can I create a Zip file without folders?**{BR}
 Remove the path portion of the filename used to create a ZipEntry before it is added to a ZipOutputStream
 
