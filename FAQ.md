@@ -91,14 +91,9 @@ The first form does gzip the second does deflate.
 
 ### Some handy non FAQ information (Zip file formats)
 
-InfoZips application note (older but has lots of extra information)
+[Info zips application note(older but has lots of extra information)](http://www.info-zip.org/pub/infozip/doc/appnote-iz-latest.zip)
 
-http://www.info-zip.org/pub/infozip/doc/appnote-iz-latest.zip
+[PKWare Zip application note](http://www.pkware.com/company/standards/appnote/)
 
-PKWares application note.
 
-http://www.pkware.com/company/standards/appnote/
-
-Sharp Zip compression library home page
-08.11.2006 01:18:54 - jfreilly
-Back to the #ziplib wiki homepage
+[[#Zip main page|Home]]
