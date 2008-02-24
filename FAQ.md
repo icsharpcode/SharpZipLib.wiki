@@ -42,6 +42,16 @@ The other cause of problems is Zip64 extensions which allow a very large number 
 Within the library when creating entries try to ensure that the size of entries is set before they are added to the archive.  This ensures the correct format is used.  If you cant do this then a fallback is the UseZip64 property which can be used to turn this off.  The downside is that if a large file is encountered then archive creation will fail.
 
 
+One reason explorer can block access which has nothing to do with the contents of files is that untrusted files can be blocked.  
+The Attachment Manager that is included in Microsoft Windows XP Service Pack 2 (SP2) can block files that are deemed unsafe.
+
+You can open a blocked file from a known source if you want to. To open a blocked file, follow these steps:
+*1.	Right-click the blocked file, and then click Properties.
+*2.	In the General tab, click Unblock.
+
+
+You can read about the attachment manager in this [Microsoft knowledge base article](http://support.microsoft.com/kb/883260).
+
 **How can I create a Zip file without folders?**
 
 Remove the path portion of the filename used to create a ZipEntry before it is added to a ZipOutputStream
@@ -123,6 +133,7 @@ try
 `{{new InflaterInputStream(stream, new Inflater(true));`}}
 
 The first form does gzip the second does deflate.
+
 
 
 
