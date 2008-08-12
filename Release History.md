@@ -1,3 +1,29 @@
+# Changes for v0.85.5.452
+
+* Fix for unreferenced ZipFile causing read failure after garbage collection.
+* Fix to ZipInputStream.CloseEntry were skipping could fail for long values.
+* Potential race condition flaw in FastZip event handling fixed up.
+* Wrong exceptions being thrown and wrong arguments for some exceptions fixed.
+* TarArchive handling tweaked so creation of archive with Tar streams is handled cleanly
+* ZipFile Testing now handles directories better.
+* DeflatorEngine altered so TotalIn is long.
+* ZipInputStream handles initial reading for entries with no data better.
+* Updates to unit tests
+* BZip2Constants made internal. A breaking change in theory but no-one should be using these values.
+* BZip2 QSort3 optimised somewhat by changing StackElement from class to struct as per lytico's suggestion.
+* Name filters allow quoting of ';' characters using \;
+* Fix GZIP flag checking bug
+* ArgumentNull instead of NullReference in tar header now thrown.
+* WindowsNameTransform now used in fastzip
+* Disposed checking in ZipFile beefed up.
+* Bug in entry handling for stored entries and sizing fixed.
+* Zip entries with zero bytes written optimised.
+* GZip Finish and Close no longer add extra footers. Close can be called twice without exception. Writes after finish/close now fail.
+* Fastzip now throws exceptions if they arent 'handled' via delegates.
+* TarBuffer.IsEofBlock made obsolete use static TarBuffer.IsEndOfArchiveBlock instead.
+* Fix for Zip64 problems with streams that cannot seek.
+
+
 # Changes for v0.85.4.369 release
 
 * Fix for encryption going awol in Zip archives sometimes.
