@@ -8,10 +8,10 @@ SVN access is via svn://sharpdevelop.net/sharpziplib/trunk, see the main wiki fo
 
 Go here entry for instructions on [accessing the repository](http://wiki.sharpdevelop.net/AccessingTheRepository.ashx) using svn:
 
-
 You just need to replace the URL given there with the sharpziplib one above and then you're all set up.
 
 
+[Tortoise SVN](http://tortoisesvn.tigris.org/) is a pretty good tool for doing this kind of thing.
 
 # File Formats
 
