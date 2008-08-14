@@ -1,1 +1,1 @@
-* [[[ICSharpCode.SharpZipLib.Zip.FastZip]]]
+* [[ICSharpCode.SharpZipLib.Zip.FastZip]]
