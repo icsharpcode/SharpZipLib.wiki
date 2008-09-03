@@ -52,6 +52,9 @@ You can open a blocked file from a known source if you want to. To open a blocke
 
 You can read about the attachment manager in this [Microsoft knowledge base article](http://support.microsoft.com/kb/883260).
 
+
+Some people have reported problems with network drives so try shifting the file to a local drive if nothing else works.
+
 **How can I create a Zip file without folders?**
 
 Remove the path portion of the filename used to create a ZipEntry before it is added to a ZipOutputStream
@@ -133,6 +136,7 @@ try
 `{{new InflaterInputStream(stream, new Inflater(true));`}}
 
 The first form does gzip the second does deflate.
+
 
 
 
