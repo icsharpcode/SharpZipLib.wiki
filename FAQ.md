@@ -18,6 +18,7 @@ Yes you can, there is an exception in the licensing terms that allows linking #Z
 **How do I compress/decompress files in memory?**
 
 Use a memory stream when creating the Zip stream!
+
 `{{
    MemoryStream outputMemStream = new MemoryStream(); 
    using (ZipOutputStream zipOutput = new ZipOutputStream(outputMemStream)) {
@@ -64,6 +65,7 @@ Remove the path portion of the filename used to create a ZipEntry before it is a
 **My decompressed files are invalid whats wrong?**
 
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
+
 `{{
    StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
 `}}
@@ -72,6 +74,7 @@ When reading from streams you should keep reading until the end of the stream ha
 **How do I process a large file without using lots of memory?**
 
 Using code similar to that shown below will do the job.
+
 `{{
    StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
 `}}
@@ -108,6 +111,7 @@ Yes, the library supports GNU extensions that allow long filenames. This happens
 **How do I add an empty folder to a Zip file?**
 
 Create an entry whose name has a trailing slash ('/') character and add it to the Zip file.
+
 `{{
    using (ZipOutputStream zipStream = new ZipOutputStream(File.Create("demo.zip"))) {
       ZipEntry zipEntry = new ZipEntry("emptyFolder/");
