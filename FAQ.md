@@ -151,6 +151,4 @@ The first form does gzip the second does deflate.
 
 [PKWare Zip application note](http://www.pkware.com/company/standards/appnote/)
 
-[Resume](http://www.resumesplanet.com)
-
 [[#Zip main page|Home]]
