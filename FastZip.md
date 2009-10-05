@@ -1,6 +1,8 @@
 #  How to create a Zip File 
 
- FastZip fastZip = new FastZip();
+    
+     FastZip fastZip = new FastZip();
+    
+     bool recurse = true;
+     fastZip.CreateZip("fileName.zip", @"C:\SourceDirectory", recurse, "");
 
- bool recurse = true;
- fastZip.CreateZip("fileName.zip", @"C:\SourceDirectory", recurse, "");
