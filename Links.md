@@ -25,4 +25,4 @@ You just need to replace the URL given there with the sharpziplib one above and 
 
 # Other Compression Libraries
 
-[ZLIB](http://www.gzip.org/zlib/)
+[ZLIB](http://www.zlib.net/)
