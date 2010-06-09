@@ -40,7 +40,7 @@ While this example is purely disk files, scroll down where other inputs and outp
     
     		zipStream.PutNextEntry(newEntry);
     
-    		// unzip file in buffered chunks
+    		// Zip the file in buffered chunks
     		// the "using" will close the stream even if an exception occurs
     		byte[ ] buffer = new byte[4096];
     		using (FileStream streamReader = File.OpenRead(filename)) {
@@ -83,7 +83,7 @@ This sample concentrates on the differences for this purpose, and omits multiple
     	StreamUtils.Copy(memStreamIn, zipStream, new byte[4096]);
     	zipStream.CloseEntry();
     
-    	zipStream.IsStreamOwner = false;	// True makes the Close also Close the underlying stream.
+    	zipStream.IsStreamOwner = false;	// False stops the Close also Closing the underlying stream.
     	zipStream.Close();			// Must finish the ZipOutputStream before using outputMemStream.
     	return outputMemStream;
     
@@ -95,4 +95,49 @@ This sample concentrates on the differences for this purpose, and omits multiple
     	byte[] byteArrayOut = outputMemStream.GetBuffer();
     	long len = outputMemStream.Length;
     }
+
+
+
+# Unpack a Zip with full control over the operation
+
+This sample illustrates many aspects: skipping directory entries, controlling the folder where the output is placed, passwords, exception handling, closing disk files, and efficient use of memory.
+While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
+
+    
+    public void ExtractZipFile(string archiveFilenameIn, string password, string outFolder) {
+    	ZipFile zf = null;
+    	try {
+    		FileStream fs = File.OpenRead(archiveFilenameIn);
+    		zf = new ZipFile(fs);
+    		if (!String.IsNullOrEmpty(password)) {
+    			zf.Password = password;		// AES encrypted entries are handled automatically
+    		}
+    		foreach (ZipEntry zipEntry in zf) {
+    			if (!zipEntry.IsFile) {
+    				continue;			// Ignore directories
+    			}
+    			String entryFileName = zipEntry.Name;
+    			// to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
+    			// Optionally match entrynames against a selection list here to skip as desired.
+    			// The unpacked length is available in the zipEntry.Size property.
+    
+    			byte[] buffer = new byte[4096];
+    			Stream zipStream = zf.GetInputStream(zipEntry);
+    
+    			String fullZipToPath = Path.Combine(outFolder, entryFileName);
+    			// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
+    			// of the file, but does not waste memory.
+    			// The "using" will close the stream even if an exception occurs.
+    			using (FileStream streamWriter = File.Create(fullZipToPath)) {
+    				StreamUtils.Copy(zipStream, streamWriter, buffer);
+    			}
+    		}
+    	} finally {
+    		if (zf != null) {
+    			zf.IsStreamOwner = true; // Makes close also shut the underlying stream
+    			zf.Close(); // Ensure we release resources
+    		}
+    	}
+    }
+    
 
