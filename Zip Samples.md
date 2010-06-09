@@ -1,10 +1,19 @@
-How to use SharpZipLib to work with Zip files
+# How to use SharpZipLib to work with Zip files
 
-# Create a Zip from a list of contents
+These samples try to cover the range of situations you will encounter.
+You may need to combine parts of each sample for your situation.
+
+# Create a Zip with full control over contents
+
+This sample illustrates many aspects: multiple entries, entry name correction, passwords and encryption options, and Zip64 format issues.
+While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
+
     
     using ICSharpCode.SharpZipLib.Core;
     using ICSharpCode.SharpZipLib.Zip;
     
+    // Compresses the supplied list of disk files, and creates a zip file on disk named as outPathname.
+    //
     public void CreateSample(string outPathname, string password, List<String> contents) {
     
     	FileStream fsOut = File.Create(outPathname);
@@ -12,7 +21,7 @@ How to use SharpZipLib to work with Zip files
     
     	zipStream.SetLevel(3); //0-9, 9 being the highest level of compression
     
-    	zipStream.Password = password;	// optional
+    	zipStream.Password = password;	// optional. Null is the same as not setting.
     
     	foreach (string filename in contents) {
     
@@ -47,6 +56,43 @@ How to use SharpZipLib to work with Zip files
     private string StrippedFilename(string filename) {
     	string pathroot = Path.GetPathRoot(filename);
     	return filename.Substring(pathroot.Length);
+    	// you can transform the filename as desired here.
     }
+
+
+#  Create a Zip to a memory stream or byte array
+
+This sample concentrates on the differences for this purpose, and omits multiple entries, passwords, etc. See the code sample above for various options.
+
     
+    // Compresses the supplied memory stream, naming it as zipEntryName, into a zip,
+    // which is returned as a memory stream or a byte array.
+    //
+    public MemoryStream CreateToMemoryStream(MemoryStream memStreamIn, string zipEntryName) {
+    
+    	MemoryStream outputMemStream = new MemoryStream();
+    	ZipOutputStream zipStream = new ZipOutputStream(outputMemStream);
+    
+    	zipStream.SetLevel(3); //0-9, 9 being the highest level of compression
+    
+    	ZipEntry newEntry = new ZipEntry(zipEntryName);
+    	newEntry.DateTime = DateTime.Now;
+    
+    	zipStream.PutNextEntry(newEntry);
+    
+    	StreamUtils.Copy(memStreamIn, zipStream, new byte[4096]);
+    	zipStream.CloseEntry();
+    
+    	zipStream.IsStreamOwner = false;	// True makes the Close also Close the underlying stream.
+    	zipStream.Close();			// Must finish the ZipOutputStream before using outputMemStream.
+    	return outputMemStream;
+    
+    	// Alternative outputs:
+    	// ToArray is the cleaner and easiest to use correctly with the penalty of duplicating allocated memory.
+    	byte[] byteArrayOut = outputMemStream.ToArray();
+    
+    	// GetBuffer returns a raw buffer raw and so you need to account for the true length yourself.
+    	byte[] byteArrayOut = outputMemStream.GetBuffer();
+    	long len = outputMemStream.Length;
+    }
 
