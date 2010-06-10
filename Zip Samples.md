@@ -1,7 +1,8 @@
-# How to use SharpZipLib to work with Zip files
+**How to use SharpZipLib to work with Zip files**
 
 These samples try to cover the range of situations you will encounter.
 You may need to combine parts of each sample for your application.
+
 
 # Create a Zip with full control over contents
 
@@ -11,7 +12,7 @@ This sample illustrates many aspects:
 * passwords and encryption options
 * Zip64 format issues.
 
-While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
+While this example is purely disk files, the next following example shows how to use memory stream for input and output.
 
     
     using ICSharpCode.SharpZipLib.Core;
@@ -66,6 +67,7 @@ While this example is purely disk files, scroll down where other inputs and outp
     }
 
 
+
 #  Create a Zip to a memory stream or byte array
 
 This sample concentrates on the differences for memorystream output, and omits multiple entries, passwords, etc. See the code sample above for those and other options.
@@ -91,6 +93,8 @@ This sample concentrates on the differences for memorystream output, and omits m
     
     	zipStream.IsStreamOwner = false;	// False stops the Close also Closing the underlying stream.
     	zipStream.Close();			// Must finish the ZipOutputStream before using outputMemStream.
+    
+    	outputMemStream.Position = 0;
     	return outputMemStream;
     
     	// Alternative outputs:
@@ -101,6 +105,7 @@ This sample concentrates on the differences for memorystream output, and omits m
     	byte[] byteArrayOut = outputMemStream.GetBuffer();
     	long len = outputMemStream.Length;
     }
+
 
 
 
@@ -155,6 +160,8 @@ While this example is purely disk files, scroll down where other inputs and outp
     
 
 
+
+
 # Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
 
 This sample illustrates two major aspects:
@@ -163,6 +170,9 @@ This sample illustrates two major aspects:
 
 This example includes disk vs memorystream, and outputting to a web response stream.
 
+    
+    using ICSharpCode.SharpZipLib.Core;
+    using ICSharpCode.SharpZipLib.Zip;
     
     private ZipOutputStream _zipOut;
     byte[] _buffer = new byte[4096];
@@ -193,6 +203,8 @@ This example includes disk vs memorystream, and outputting to a web response str
     	// Must finish the ZipOutputStream to finalise output before using outputMemStream.
     	_zipOut.Close();
     
+    	outputMemStream.Position = 0;
+    
     	// At this point the underlying output memory stream (outputMemStream) contains the zip.
     	// If outputting to a web response, provide the zip as a download attachment like this ...
     	//   StreamUtils.Copy(outputMemStream, httpResponse.OutputStream, _buffer);
@@ -207,13 +219,11 @@ This example includes disk vs memorystream, and outputting to a web response str
     	ZipInputStream zs = new ZipInputStream(str);
     	zs.IsStreamOwner = false;
     
-    	while (true) {
-    		ZipEntry zipEntry = zs.GetNextEntry();
-    		if (zipEntry == null)
-    			break;
+    	ZipEntry zipEntry;
+    	while ((zipEntry = zs.GetNextEntry()) != null) {
     		String entryFileName = zipEntry.Name; // or Path.GetFileName(zipEntry.Name) to omit folder
     
-    		// Zips-within-zips are extracted.
+    		// Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines.
     		if (entryFileName.ToLower().EndsWith(".zip")) {
     			RecursiveExtractRebuild(zs);
     		} else {
