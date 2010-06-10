@@ -1,3 +1,27 @@
+# Changes for v0.86.0.518
+
+Breaking changes
+* In FastZip, the NameFilter erroneously removed too many escapes from regex. ZIP-1654. Contributed by John Lemberger.
+  Note: This is a breaking change from 0.85.5 - if you had detoured this filter bug via doubled-up backslashes,
+        please halve them - for example change @"\\\\myextract.txt$" to @"\\myextract.txt$", or
+        change "\\\\\\\\myextract.txt$" to "\\\\myextract.txt$".
+
+New features and enhancements
+* Multi-member gzip files are now supported. Contributed by Geoff Hart.
+* AES Encryption and Decryption is now supported (except for ZipInputStream). ZIP-1649.
+* TarArchive now has IsStreamOwner property, for use with MemoryStream.
+* FastZip.ExtractZip now accepts an Input Stream.
+* Zip input and output streams can now specify buffer sizes.
+
+Bug fixes, and workarounds for issues with other software
+* Zero byte files caused ZipOutputStream to create invalid zipfiles. ZIP-1648. Contributed by Mark Ritchie.
+* ZipFile.CommitUpdate failed on ODT (Open Document) files when updating in memory. ZIP-1650. Contributed by Dricks.
+* Exceptions occurring within ZipFile.CommitUpdate were being silently discarded. ZIP-1386.
+* Fixed "Size mismatch" exceptions reading zips created by SharpZipLib with an explicit entry CRC and Size. ZIP-1663.
+* Removed exception "Extra data contains Zip64 information but version 2.0 is not high enough" due to rogue zip creators.
+* Avoided "NTFS Extra data invalid" exception when reading zip files with zero-length NTFS ExtraData entry.
+
+
 # Changes for v0.85.5.452
 
 * Fix for unreferenced ZipFile causing read failure after garbage collection.
