@@ -1,11 +1,16 @@
 # How to use SharpZipLib to work with Zip files
 
 These samples try to cover the range of situations you will encounter.
-You may need to combine parts of each sample for your situation.
+You may need to combine parts of each sample for your application.
 
 # Create a Zip with full control over contents
 
-This sample illustrates many aspects: multiple entries, entry name correction, passwords and encryption options, and Zip64 format issues.
+This sample illustrates many aspects:
+* multiple entries
+* entry name correction
+* passwords and encryption options
+* Zip64 format issues.
+
 While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
 
     
@@ -30,13 +35,13 @@ While this example is purely disk files, scroll down where other inputs and outp
     		newEntry.DateTime = DateTime.Now;
     
     		// Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
-    		//newEntry.AESKeySize = 256;
+    		//   newEntry.AESKeySize = 256;
     
     		// To permit the zip to be unpacked by built-in extractor in WinXP and Server2003, and other older code,
     		// you need to do one of the following: Specify UseZip64.Off, or set the Size.
     		// If the file may be bigger than 4GB, or you do not need WinXP built-in compatibility, you do not need either.
-    		//zipStream.UseZip64 = UseZip64.Off;
-    		//newEntry.Size = the file size;
+    		//   zipStream.UseZip64 = UseZip64.Off;
+    		//   newEntry.Size = the file size;
     
     		zipStream.PutNextEntry(newEntry);
     
@@ -53,6 +58,7 @@ While this example is purely disk files, scroll down where other inputs and outp
     }
     // Remove drive from name eg "C:\temp\file.txt" -> "temp\file.txt"
     // Many utilities object to presence of disk in path.
+    //
     private string StrippedFilename(string filename) {
     	string pathroot = Path.GetPathRoot(filename);
     	return filename.Substring(pathroot.Length);
@@ -62,7 +68,7 @@ While this example is purely disk files, scroll down where other inputs and outp
 
 #  Create a Zip to a memory stream or byte array
 
-This sample concentrates on the differences for this purpose, and omits multiple entries, passwords, etc. See the code sample above for various options.
+This sample concentrates on the differences for memorystream output, and omits multiple entries, passwords, etc. See the code sample above for those and other options.
 
     
     // Compresses the supplied memory stream, naming it as zipEntryName, into a zip,
@@ -100,7 +106,12 @@ This sample concentrates on the differences for this purpose, and omits multiple
 
 # Unpack a Zip with full control over the operation
 
-This sample illustrates many aspects: skipping directory entries, controlling the folder where the output is placed, passwords, exception handling, closing disk files, and efficient use of memory.
+This sample illustrates many aspects:
+* skipping directory entries
+* controlling the folder where the output is placed
+* passwords
+* exception handling, closing disk files, and efficient use of memory.
+
 While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
 
     
@@ -121,10 +132,12 @@ While this example is purely disk files, scroll down where other inputs and outp
     			// Optionally match entrynames against a selection list here to skip as desired.
     			// The unpacked length is available in the zipEntry.Size property.
     
-    			byte[] buffer = new byte[4096];
+    			byte[] buffer = new byte[4096];		// 4K is optimum
     			Stream zipStream = zf.GetInputStream(zipEntry);
     
+    			// Manipulate the output filename here as desired.
     			String fullZipToPath = Path.Combine(outFolder, entryFileName);
+    
     			// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
     			// of the file, but does not waste memory.
     			// The "using" will close the stream even if an exception occurs.
@@ -140,4 +153,80 @@ While this example is purely disk files, scroll down where other inputs and outp
     	}
     }
     
+
+
+# Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
+
+This sample illustrates two major aspects:
+* how to extract files from embedded zips (a zip within a zip).
+* how to rebuild the contents into a new zip (optionally changing compression levels and changing encryption).
+
+This example includes disk vs memorystream, and outputting to a web response stream.
+
+    
+    private ZipOutputStream _zipOut;
+    byte[] _buffer = new byte[4096];
+    
+    // This example illustrates reading an input disk file (or any input stream),
+    // extracting the individual files, including from embedded zipfiles,
+    // and writing them to a new zipfile with an output memorystream or disk file.
+    //
+    public void DoRebuildFile(string zipFileIn, string password) {
+    
+    	Stream inStream = File.OpenRead(zipFileIn);
+    
+    	MemoryStream outputMemStream = new MemoryStream();
+    	_zipOut = new ZipOutputStream(outputMemStream);
+    	_zipOut.IsStreamOwner = false;	// False stops the Close also Closing the underlying stream.
+    
+    	// To output to a disk file, replace the above with
+    	//   FileStream fsOut = File.Create(newZipFileName);
+    	//   _zipOut = new ZipOutputStream(fsOut);
+    	//   _zipOut.IsStreamOwner = true;	// Makes the Close also Close the underlying stream.
+    
+    	_zipOut.SetLevel(3);
+    	_zipOut.Password = password;		// optional
+    
+    	RecursiveExtractRebuild(inStream);
+    	inStream.Close();
+    
+    	// Must finish the ZipOutputStream to finalise output before using outputMemStream.
+    	_zipOut.Close();
+    
+    	// At this point the underlying output memory stream (outputMemStream) contains the zip.
+    	// If outputting to a web response, provide the zip as a download attachment like this ...
+    	//   StreamUtils.Copy(outputMemStream, httpResponse.OutputStream, _buffer);
+    
+    	// See the "Create a Zip to a memory stream or byte array" example for other output options.
+    }
+    
+    // Calls itself recursively if embedded zip
+    //
+    private void RecursiveExtractRebuild(Stream str) {
+    
+    	ZipInputStream zs = new ZipInputStream(str);
+    	zs.IsStreamOwner = false;
+    
+    	while (true) {
+    		ZipEntry zipEntry = zs.GetNextEntry();
+    		if (zipEntry == null)
+    			break;
+    		String entryFileName = zipEntry.Name; // or Path.GetFileName(zipEntry.Name) to omit folder
+    
+    		// Zips-within-zips are extracted.
+    		if (entryFileName.ToLower().EndsWith(".zip")) {
+    			RecursiveExtractRebuild(zs);
+    		} else {
+    			ZipEntry newEntry = new ZipEntry(entryFileName);
+    			newEntry.DateTime = zipEntry.DateTime;
+    			newEntry.Size = zipEntry.Size;
+    			// Setting the Size will allow the zip to be unpacked by XP's built-in extractor and other older code.
+    
+    			_zipOut.PutNextEntry(newEntry);
+    
+    			StreamUtils.Copy(zs, _zipOut, _buffer);
+    			_zipOut.CloseEntry();
+    		}
+    	}
+    }
 
