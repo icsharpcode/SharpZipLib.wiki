@@ -31,7 +31,7 @@ While this example is purely disk files, the next following example shows how to
     
     	foreach (string filename in contents) {
     
-    		string entryName = StrippedFilename(filename);
+    		string entryName = ZipEntry.CleanName(filename); // Removes drive from name and fixes slash direction
     		ZipEntry newEntry = new ZipEntry(entryName);
     		newEntry.DateTime = DateTime.Now;
     
@@ -57,21 +57,15 @@ While this example is purely disk files, the next following example shows how to
     	zipStream.IsStreamOwner = true;	// Makes the Close also Close the underlying stream
     	zipStream.Close();
     }
-    // Remove drive from name eg "C:\temp\file.txt" -> "temp\file.txt"
-    // Many utilities object to presence of disk in path.
-    //
-    private string StrippedFilename(string filename) {
-    	string pathroot = Path.GetPathRoot(filename);
-    	return filename.Substring(pathroot.Length);
-    	// you can transform the filename as desired here.
-    }
 
 
 
-#  Create a Zip to a memory stream or byte array
+#  Create a Zip from/to a memory stream or byte array
 
 This sample concentrates on the differences for memorystream output, and omits multiple entries, passwords, etc. See the code sample above for those and other options.
 
+    
+    using ICSharpCode.SharpZipLib.Zip;
     
     // Compresses the supplied memory stream, naming it as zipEntryName, into a zip,
     // which is returned as a memory stream or a byte array.
@@ -104,6 +98,63 @@ This sample concentrates on the differences for memorystream output, and omits m
     	// GetBuffer returns a raw buffer raw and so you need to account for the true length yourself.
     	byte[] byteArrayOut = outputMemStream.GetBuffer();
     	long len = outputMemStream.Length;
+    }
+
+
+
+#  Create a Zip as a browser download attachment in IIS
+
+This sample creates a zip as a browser download.
+
+By writing directly to the Response OutputStream, zip download starts immediately, which fixes timeout problems when zipping large files.
+
+For inputting from a memorystream instead of disk files, or passwording etc, see the samples above.
+
+    
+    using ICSharpCode.SharpZipLib.Zip;
+    
+    // This will accumulate each of the files named in the fileList into a zip file,
+    // and stream it to the browser.
+    // This approach writes directly to the Response OutputStream.
+    // The browser starts to receive data immediately which should avoid timeout problems.
+    // This also avoids an intermediate memorystream, saving memory on large files.
+    //
+    private void DownloadZipToBrowser(List <string> zipFileList) {
+    
+    	Response.ContentType = "application/x-msdownload";
+    	Response.AppendHeader("content-disposition", "attachment; filename=\"Download.zip\"");
+    
+    	byte[] buffer = new byte[4096];
+    
+    	ZipOutputStream zipOutputStream = new ZipOutputStream(Response.OutputStream);
+    	zipOutputStream.SetLevel(3); //0-9, 9 being the highest level of compression
+    
+    	foreach (string fileName in zipFileList) {
+    
+    		Stream fs = File.OpenRead(fileName);	// or any suitable inputstream
+    
+    		ZipEntry entry = new ZipEntry(ZipEntry.CleanName(fileName));
+    		entry.Size = fs.Length;
+    		// Setting the Size provides WinXP built-in extractor compatibility,
+    		//  but if not available, you can set zipOutputStream.UseZip64 = UseZip64.Off instead.
+    
+    		zipOutputStream.PutNextEntry(entry);
+    
+    		int count = fs.Read(buffer, 0, buffer.Length);
+    		while (count > 0) {
+    			zipOutputStream.Write(buffer, 0, count);
+    			count = fs.Read(buffer, 0, buffer.Length);
+    			if (!Response.IsClientConnected) {
+    				break;
+    			}
+    			Response.Flush();
+    		}
+    		fs.Close();
+    	}
+    	zipOutputStream.Close();
+    
+    	Response.Flush();
+    	Response.End();
     }
 
 
@@ -175,7 +226,7 @@ This example includes disk vs memorystream, and outputting to a web response str
     using ICSharpCode.SharpZipLib.Zip;
     
     private ZipOutputStream _zipOut;
-    byte[] _buffer = new byte[4096];
+    private byte[] _buffer = new byte[4096];
     
     // This example illustrates reading an input disk file (or any input stream),
     // extracting the individual files, including from embedded zipfiles,
@@ -224,7 +275,7 @@ This example includes disk vs memorystream, and outputting to a web response str
     		String entryFileName = zipEntry.Name; // or Path.GetFileName(zipEntry.Name) to omit folder
     
     		// Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines.
-    		if (entryFileName.ToLower().EndsWith(".zip")) {
+    		if (entryFileName.EndsWith(".zip", StringComparison.OrginalIgnoreCase)) {
     			RecursiveExtractRebuild(zs);
     		} else {
     			ZipEntry newEntry = new ZipEntry(entryFileName);
