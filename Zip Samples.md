@@ -121,7 +121,7 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     //
     private void DownloadZipToBrowser(List <string> zipFileList) {
     
-    	Response.ContentType = "application/x-msdownload";
+    	Response.ContentType = "application/zip";
     	Response.AppendHeader("content-disposition", "attachment; filename=\"Download.zip\"");
     
     	byte[] buffer = new byte[4096];
@@ -171,6 +171,9 @@ This sample illustrates many aspects:
 While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
 
     
+    using ICSharpCode.SharpZipLib.Core;
+    using ICSharpCode.SharpZipLib.Zip;
+    
     public void ExtractZipFile(string archiveFilenameIn, string password, string outFolder) {
     	ZipFile zf = null;
     	try {
@@ -213,13 +216,14 @@ While this example is purely disk files, scroll down where other inputs and outp
 
 
 
+
 # Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
 
 This sample illustrates two major aspects:
 * how to extract files from embedded zips (a zip within a zip).
 * how to rebuild the contents into a new zip (optionally changing compression levels and changing encryption).
 
-This example includes disk vs memorystream, and outputting to a web response stream.
+This example includes disk vs memorystream.
 
     
     using ICSharpCode.SharpZipLib.Core;
@@ -257,9 +261,7 @@ This example includes disk vs memorystream, and outputting to a web response str
     	outputMemStream.Position = 0;
     
     	// At this point the underlying output memory stream (outputMemStream) contains the zip.
-    	// If outputting to a web response, provide the zip as a download attachment like this ...
-    	//   StreamUtils.Copy(outputMemStream, httpResponse.OutputStream, _buffer);
-    
+    	// If outputting to a web response, see the "Create a Zip as a browser download attachment in IIS" example above.
     	// See the "Create a Zip to a memory stream or byte array" example for other output options.
     }
     
@@ -275,7 +277,7 @@ This example includes disk vs memorystream, and outputting to a web response str
     		String entryFileName = zipEntry.Name; // or Path.GetFileName(zipEntry.Name) to omit folder
     
     		// Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines.
-    		if (entryFileName.EndsWith(".zip", StringComparison.OrginalIgnoreCase)) {
+    		if (entryFileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) {
     			RecursiveExtractRebuild(zs);
     		} else {
     			ZipEntry newEntry = new ZipEntry(entryFileName);
