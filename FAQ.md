@@ -4,9 +4,9 @@ Frequently Asked Questions for the Sharp Zip compression library
 
 **What formats does SharpZipLib support?**
 
-Sharpzip supports Zip files using both stored and deflate compression methods and also supports old (PKZIP 2.0) style encryption, tar with GNU long filename extensions, gzip, zlib and raw deflate, as well as BZip2.
+Sharpzip supports Zip files using both stored and deflate compression methods and also supports old (PKZIP 2.0) style and AES encryption, tar with GNU long filename extensions, gzip, zlib and raw deflate, as well as BZip2.
 
-Zip64 is supported while Deflate64 is not yet supported.
+Zip64 is supported while Deflate64 is not yet supported. AES is supported for encryption and decryption except for the ZipInputStream class (use ZipFile with an input stream until this is completed). 
 
 
 
@@ -85,7 +85,7 @@ Using code similar to that shown below will do the job.
 The exception is thrown when trying to read a local file entry header and the expected signature isnt found. The file may actually be corrupt but check the version of SharpZip you are using as many fixes have been made in this area.
 
 
-**I cant view the HTML help file, whats going on?**
+**I cannot view the HTML help file, whats going on?**
 
 There are a few reasons this might be.
 
