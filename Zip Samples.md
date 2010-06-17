@@ -269,16 +269,19 @@ This example includes disk vs memorystream.
     //
     private void RecursiveExtractRebuild(Stream str) {
     
-    	ZipInputStream zs = new ZipInputStream(str);
-    	zs.IsStreamOwner = false;
-    
-    	ZipEntry zipEntry;
-    	while ((zipEntry = zs.GetNextEntry()) != null) {
+    	ZipFile zipFile = new ZipFile(str);
+    	zipFile.IsStreamOwner = false;
+    	
+    	foreach (ZipEntry zipEntry in zipFile) {
+    		if (!zipEntry.IsFile)
+    			continue;
     		String entryFileName = zipEntry.Name; // or Path.GetFileName(zipEntry.Name) to omit folder
+    		// Specify any other filtering here.
     
-    		// Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines.
+    		Stream zipStream = zipFile.GetInputStream(zipEntry);
+    		// Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines. 
     		if (entryFileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) {
-    			RecursiveExtractRebuild(zs);
+    			RecursiveExtractRebuild(zipStream);
     		} else {
     			ZipEntry newEntry = new ZipEntry(entryFileName);
     			newEntry.DateTime = zipEntry.DateTime;
@@ -287,7 +290,7 @@ This example includes disk vs memorystream.
     
     			_zipOut.PutNextEntry(newEntry);
     
-    			StreamUtils.Copy(zs, _zipOut, _buffer);
+    			StreamUtils.Copy(zipStream, _zipOut, _buffer);
     			_zipOut.CloseEntry();
     		}
     	}
