@@ -11,7 +11,7 @@ Go here entry for instructions on [accessing the repository](http://wiki.sharpde
 You just need to replace the URL given there with the sharpziplib one above and then you're all set up.
 
 
-[Tortoise SVN](http://tortoisesvn.tigris.org/) is a pretty good tool for doing this kind of thing.
+[Tortoise SVN](http://tortoisesvn.tigris.org/) is a pretty good tool for doing this kind of thing if you use windows.
 
 # File Formats
 
@@ -27,3 +27,7 @@ You just need to replace the URL given there with the sharpziplib one above and 
 
 *[ZLIB](http://www.zlib.net/)
 *[7Zip SDK](http://www.7-zip.org/)
+
+
+[[Go back to SharpZipLib - Main Page|Home]]
+
