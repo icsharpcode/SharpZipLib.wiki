@@ -111,6 +111,9 @@ By writing directly to the Response OutputStream, zip download starts immediatel
 For inputting from a memorystream instead of disk files, or passwording etc, see the samples above.
 
     
+    // the aspx page has just one line e.g. <%@ Page language="c#" Codebehind=...
+    // but if you must run this from within a page that has other output, start with a Response.Clear();
+    
     using ICSharpCode.SharpZipLib.Zip;
     
     // This will accumulate each of the files named in the fileList into a zip file,
@@ -122,7 +125,12 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     private void DownloadZipToBrowser(List <string> zipFileList) {
     
     	Response.ContentType = "application/zip";
+    	// If the browser is receiving a mangled zipfile, IIS Compression may cause this problem. Some members have found that
+    	//    Response.ContentType = "application/octet-stream"     has solved this. May be specific to Internet Explorer.
+    
     	Response.AppendHeader("content-disposition", "attachment; filename=\"Download.zip\"");
+    	response.CacheControl = "Private";
+    	response.Cache.SetExpires(DateTime.Now.AddMinutes(3)); // or put a timestamp in the filename in the content-disposition
     
     	byte[] buffer = new byte[4096];
     
@@ -156,6 +164,7 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     	Response.Flush();
     	Response.End();
     }
+
 
 
 
@@ -196,6 +205,9 @@ While this example is purely disk files, scroll down where other inputs and outp
     
     			// Manipulate the output filename here as desired.
     			String fullZipToPath = Path.Combine(outFolder, entryFileName);
+    			string directoryName = Path.GetDirectoryName(fullZipToPath);
+    			if (directoryName.Length > 0)
+    				Directory.CreateDirectory(directoryName);
     
     			// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
     			// of the file, but does not waste memory.
@@ -212,6 +224,7 @@ While this example is purely disk files, scroll down where other inputs and outp
     	}
     }
     
+
 
 
 
