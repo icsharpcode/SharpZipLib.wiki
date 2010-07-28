@@ -14,3 +14,6 @@ It can be compiled for the compact framework as well as the full range of deskto
 * [[Code Reference]]
 * [[FAQ]]
 * [Bug tracker](http://bugtracker.sharpdevelop.net/)
+
+
+* [[Go back to the Main SharpDevelop Wiki!|Home]]
