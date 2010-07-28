@@ -1,5 +1,7 @@
 Frequently Asked Questions for the Sharp Zip compression library
 
+[[Back to SharpZipLib - Main Page|Home]]
+
 ###  FAQs 
 
 **What formats does SharpZipLib support?**
