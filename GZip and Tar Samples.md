@@ -38,10 +38,34 @@ Straightforward example showing how to extract the contents of a gzip.
 
 
 
-#  Extracts the files contained within a Tar
+#  Simple full extract from a Tar
 
-A Unix Tar is essentially a simple concatenation of multiples file. This sample traverses through the tar, extracting
-the contents to the nominated folder.
+A Unix Tar is essentially a simple concatenation of multiple files.
+If you only need to extract all the contents of the tar to a folder path with no conditionals or name transformations,
+this easy example may be all you need.
+
+    
+    using System;
+    using System.IO;
+    using ICSharpCode.SharpZipLib.Tar;
+    
+    public void TestExtractTar(string tarFileName, string targetDir) {
+    
+    	using (Stream fs = new FileStream(tarFileName, FileMode.Open)) {
+    		TarArchive tarArchive = TarArchive.CreateInputTarArchive(fs);
+    		tarArchive.ExtractContents(targetDir);
+    		tarArchive.Close();
+    	}
+    }
+
+
+
+
+
+#  Extract from a Tar with full control
+
+By contrast with the sample above, this sample traverses through the tar, one entry at a time, extracting
+the contents to the nominated folder and allowing for skipping or renaming of individual entries.
 
     
     using System;
@@ -83,5 +107,22 @@ the contents to the nominated folder.
     		tarIn.Close();
     	}
     }
+
+
+
+
+
+#  Extract from a TGZ (.tar.gz) with full control
+
+A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concatenation of multiple files (tar) with compression (gzip). 
+
     
+    Imports ICSharpCode.SharpZipLib.GZip
+    Imports ICSharpCode.SharpZipLib.Tar
+    
+            Dim inStream As Stream = File.OpenRead(gzArchiveName)
+            Dim gzipStream As Stream = New GZipInputStream(inStream)
+    
+            Dim tarFile As TarArchive = TarArchive.CreateInputTarArchive(gzipStream)
+            tarFile.ExtractContents("C:\DestinationFolder")
 
