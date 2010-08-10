@@ -155,3 +155,35 @@ A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concat
     	inStream.Close()
     End Sub
 
+
+# Create a TGZ (.tar.gz)
+
+This shows how to create a tar archive and gzip that at the same time.
+
+    
+    // Calling example
+    	List <String> fileNames = new List <String>();
+    	fileNames.Add(@"c:\temp\test1.txt");
+    	fileNames.Add(@"c:\temp\test2.txt");
+    	CreateTarGZ(@"c:\temp\gzip-test.tar.gz", fileNames);
+    
+    
+    public void CreateTarGZ(String tgzFilename, List<String> fileNames) {
+    
+    	int blockingFactor = TarBuffer.DefaultBlockFactor;
+    
+    	Stream outStream = File.Create(tgzFilename);
+    	Stream gzoStream = new GZipOutputStream(outStream);
+    	TarArchive archive = TarArchive.CreateOutputTarArchive(gzoStream, blockingFactor);
+    
+    	// Note that the RootPath is currently case sensitive and must be forward slashes
+    	// This is scheduled for fix in next release
+    	archive.RootPath = @"c:/temp";
+    
+    	foreach (string name in fileNames) {
+    		TarEntry entry = TarEntry.CreateEntryFromFile(name);
+    		archive.WriteEntry(entry, true);
+    	}
+    	archive.Close();
+    }
+
