@@ -1,7 +1,7 @@
 **How to use SharpZipLib to work with GZip and Tar files**
 
 GZip and Tar files are commonly encountered together.
-These sample cover handling them both individually and combined.
+These samples cover handling them both individually and combined.
 
 
 # Extract the file within a GZip
@@ -112,17 +112,46 @@ the contents to the nominated folder and allowing for skipping or renaming of in
 
 
 
-#  Extract from a TGZ (.tar.gz) with full control
+#  Extract from a TGZ (.tar.gz) - simple mode
 
 A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concatenation of multiple files (tar) with compression (gzip). 
 
     
+    C#
+    using ICSharpCode.SharpZipLib.GZip;
+    using ICSharpCode.SharpZipLib.Tar;
+    
+    // example: ExtractTGZ(@"c:\temp\test.tar.gz", @"C:\DestinationFolder")
+    
+    public void ExtractTGZ(String gzArchiveName, String destFolder) {
+    
+    	Stream inStream = File.OpenRead(gzArchiveName);
+    	Stream gzipStream = new GZipInputStream(inStream);
+    
+    	TarArchive tarFile = TarArchive.CreateInputTarArchive(gzipStream);
+    	tarFile.ExtractContents(destFolder);
+    
+    	gzipStream.Close();
+    	inStream.Close();
+    }
+
+
+    
+    VB
     Imports ICSharpCode.SharpZipLib.GZip
     Imports ICSharpCode.SharpZipLib.Tar
     
-            Dim inStream As Stream = File.OpenRead(gzArchiveName)
-            Dim gzipStream As Stream = New GZipInputStream(inStream)
+    ' for example: 	ExtractTGZ("c:\temp\test.tar.gz", "C:\DestinationFolder")
     
-            Dim tarFile As TarArchive = TarArchive.CreateInputTarArchive(gzipStream)
-            tarFile.ExtractContents("C:\DestinationFolder")
+    Public Sub ExtractTGZ(ByVal gzArchiveName As String, ByVal destFolder As String)
+    
+    	Dim inStream As Stream = File.OpenRead(gzArchiveName)
+    	Dim gzipStream As Stream = New GZipInputStream(inStream)
+    
+    	Dim tarFile As TarArchive = TarArchive.CreateInputTarArchive(gzipStream)
+    	tarFile.ExtractContents(destFolder)
+    
+    	gzipStream.Close()
+    	inStream.Close()
+    End Sub
 
