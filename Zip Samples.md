@@ -169,6 +169,7 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
 
 
 
+
 # Unpack a Zip with full control over the operation
 
 This sample illustrates many aspects:
@@ -306,6 +307,42 @@ This example includes disk vs memorystream.
     			StreamUtils.Copy(zipStream, _zipOut, _buffer);
     			_zipOut.CloseEntry();
     		}
+    	}
+    }
+
+
+# Unpack a zip using ZipInputStream (eg for Unseekable input streams)
+
+The ZipInputStream has one major advantage over using ZipFile to read a zip:
+it can read from an unseekable input stream.
+
+    
+    public void GetViaZipInput(string zipPathname, string outFolder) {
+    
+    	FileStream fs = new FileStream(zipPathname, FileMode.Open, FileAccess.Read);
+    	ZipInputStream zipInputStream = new ZipInputStream(fs);
+    	ZipEntry zipEntry = zipInputStream.GetNextEntry();
+    	while (zipEntry != null) {
+    		String entryFileName = zipEntry.Name;
+    		// to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
+    		// Optionally match entrynames against a selection list here to skip as desired.
+    		// The unpacked length is available in the zipEntry.Size property.
+    
+    		byte[] buffer = new byte[4096];		// 4K is optimum
+    
+    		// Manipulate the output filename here as desired.
+    		String fullZipToPath = Path.Combine(outFolder, entryFileName);
+    		string directoryName = Path.GetDirectoryName(fullZipToPath);
+    		if (directoryName.Length > 0)
+    			Directory.CreateDirectory(directoryName);
+    
+    		// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
+    		// of the file, but does not waste memory.
+    		// The "using" will close the stream even if an exception occurs.
+    		using (FileStream streamWriter = File.Create(fullZipToPath)) {
+    			StreamUtils.Copy(zipInputStream, streamWriter, buffer);
+    		}
+    		zipEntry = zipInputStream.GetNextEntry();
     	}
     }
 
