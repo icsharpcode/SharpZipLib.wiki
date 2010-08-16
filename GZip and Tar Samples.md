@@ -159,31 +159,40 @@ A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concat
 # Create a TGZ (.tar.gz)
 
 This shows how to create a tar archive and gzip that at the same time.
+This example recurses down a directory structure adding all the files.
 
     
     // Calling example
-    	List <String> fileNames = new List <String>();
-    	fileNames.Add(@"c:\temp\test1.txt");
-    	fileNames.Add(@"c:\temp\test2.txt");
-    	CreateTarGZ(@"c:\temp\gzip-test.tar.gz", fileNames);
+    	CreateTarGZ(@"c:\temp\gzip-test.tar.gz", @"c:\data");
     
     
-    public void CreateTarGZ(String tgzFilename, List<String> fileNames) {
-    
-    	int blockingFactor = TarBuffer.DefaultBlockFactor;
+    private void CreateTarGZ(string tgzFilename, string sourceDirectory) {
     
     	Stream outStream = File.Create(tgzFilename);
     	Stream gzoStream = new GZipOutputStream(outStream);
-    	TarArchive archive = TarArchive.CreateOutputTarArchive(gzoStream, blockingFactor);
+    	TarArchive tarArchive = TarArchive.CreateOutputTarArchive(gzoStream);
     
-    	// Note that the RootPath is currently case sensitive and must be forward slashes
+    	// Note that the RootPath is currently case sensitive and must be forward slashes e.g. "c:/temp";
     	// This is scheduled for fix in next release
-    	archive.RootPath = @"c:/temp";
+    	tarArchive.RootPath = sourceDirectory.Replace('\\', '/');
+    	if (!tarArchive.RootPath.EndsWith("/"))
+    		tarArchive.RootPath += "/";		// Otherwise each entry's folder path starts with a "/"
     
-    	foreach (string name in fileNames) {
-    		TarEntry entry = TarEntry.CreateEntryFromFile(name);
-    		archive.WriteEntry(entry, true);
+    	AddDirectoryFilesToTar(tarArchive, sourceDirectory, true);
+    
+    	tarArchive.Close();
+    }
+    private void AddDirectoryFilesToTar(TarArchive tarArchive, string sourceDirectory, bool recurse) {
+    	string[] filenames = Directory.GetFiles(sourceDirectory);
+    	foreach (string filename in filenames) {
+    		TarEntry tarEntry = TarEntry.CreateEntryFromFile(filename);
+    		tarArchive.WriteEntry(tarEntry, true);
     	}
-    	archive.Close();
+    
+    	if (recurse) {
+    		string[] directories = Directory.GetDirectories(sourceDirectory);
+    		foreach (string directory in directories)
+    			AddDirectoryFilesToTar(tarArchive, directory, recurse);
+    	}
     }
 
