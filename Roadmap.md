@@ -8,7 +8,7 @@
 
 * Documentation on library use, FAQ etc.
 * Deflate64
-* Better examples esp in memory zip handling plus cleaning up buffer use in current samples
+* Better examples particularly in memory zip handling plus cleaning up buffer use in current samples
 * VB Samples are particularly sad at the moment.
 * SFX for zip files (There is already a working sample)
 * LZW decompression
@@ -16,6 +16,11 @@
 * LZO compression
 * PPMD support (WinZIP PPMD)
 
+# Off the wall things to consider
+
+* Add LINQ support
+* Multi-threaded compression.
+* 7Z support
 
 [[Back to SharpZipLib - Main Page|Home]]
 
