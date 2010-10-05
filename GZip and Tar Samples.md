@@ -49,14 +49,64 @@ this easy example may be all you need.
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
     
-    public void TestExtractTar(string tarFileName, string targetDir) {
+    public void ExtractTar(String tarFileName, String destFolder) {
     
-    	using (Stream fs = new FileStream(tarFileName, FileMode.Open)) {
-    		TarArchive tarArchive = TarArchive.CreateInputTarArchive(fs);
-    		tarArchive.ExtractContents(targetDir);
-    		tarArchive.Close();
-    	}
+    	Stream inStream = File.OpenRead(tarFileName);
+    
+    	TarArchive tarArchive = TarArchive.CreateInputTarArchive(inStream);
+    	tarArchive.ExtractContents(destFolder);
+    	tarArchive.Close();
+    
+    	inStream.Close();
     }
+
+
+
+
+#  Simple full extract from a TGZ (.tar.gz) 
+
+A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concatenation of multiple files (tar) with compression (gzip). 
+
+    
+    C#
+    using ICSharpCode.SharpZipLib.GZip;
+    using ICSharpCode.SharpZipLib.Tar;
+    
+    // example: ExtractTGZ(@"c:\temp\test.tar.gz", @"C:\DestinationFolder")
+    
+    public void ExtractTGZ(String gzArchiveName, String destFolder) {
+    
+    	Stream inStream = File.OpenRead(gzArchiveName);
+    	Stream gzipStream = new GZipInputStream(inStream);
+    
+    	TarArchive tarArchive = TarArchive.CreateInputTarArchive(gzipStream);
+    	tarArchive.ExtractContents(destFolder);
+    	tarArchive.Close();
+    
+    	gzipStream.Close();
+    	inStream.Close();
+    }
+
+
+    
+    VB
+    Imports ICSharpCode.SharpZipLib.GZip
+    Imports ICSharpCode.SharpZipLib.Tar
+    
+    ' for example: 	ExtractTGZ("c:\temp\test.tar.gz", "C:\DestinationFolder")
+    
+    Public Sub ExtractTGZ(ByVal gzArchiveName As String, ByVal destFolder As String)
+    
+    	Dim inStream As Stream = File.OpenRead(gzArchiveName)
+    	Dim gzipStream As Stream = New GZipInputStream(inStream)
+    
+    	Dim tarArchive As TarArchive = TarArchive.CreateInputTarArchive(gzipStream)
+    	tarArchive.ExtractContents(destFolder)
+    	tarArchive.Close()
+    
+    	gzipStream.Close()
+    	inStream.Close()
+    End Sub
 
 
 
@@ -112,50 +162,6 @@ the contents to the nominated folder and allowing for skipping or renaming of in
 
 
 
-#  Extract from a TGZ (.tar.gz) - simple mode
-
-A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concatenation of multiple files (tar) with compression (gzip). 
-
-    
-    C#
-    using ICSharpCode.SharpZipLib.GZip;
-    using ICSharpCode.SharpZipLib.Tar;
-    
-    // example: ExtractTGZ(@"c:\temp\test.tar.gz", @"C:\DestinationFolder")
-    
-    public void ExtractTGZ(String gzArchiveName, String destFolder) {
-    
-    	Stream inStream = File.OpenRead(gzArchiveName);
-    	Stream gzipStream = new GZipInputStream(inStream);
-    
-    	TarArchive tarFile = TarArchive.CreateInputTarArchive(gzipStream);
-    	tarFile.ExtractContents(destFolder);
-    
-    	gzipStream.Close();
-    	inStream.Close();
-    }
-
-
-    
-    VB
-    Imports ICSharpCode.SharpZipLib.GZip
-    Imports ICSharpCode.SharpZipLib.Tar
-    
-    ' for example: 	ExtractTGZ("c:\temp\test.tar.gz", "C:\DestinationFolder")
-    
-    Public Sub ExtractTGZ(ByVal gzArchiveName As String, ByVal destFolder As String)
-    
-    	Dim inStream As Stream = File.OpenRead(gzArchiveName)
-    	Dim gzipStream As Stream = New GZipInputStream(inStream)
-    
-    	Dim tarFile As TarArchive = TarArchive.CreateInputTarArchive(gzipStream)
-    	tarFile.ExtractContents(destFolder)
-    
-    	gzipStream.Close()
-    	inStream.Close()
-    End Sub
-
-
 # Create a TGZ (.tar.gz)
 
 This shows how to create a tar archive and gzip that at the same time.
@@ -172,17 +178,27 @@ This example recurses down a directory structure adding all the files.
     	Stream gzoStream = new GZipOutputStream(outStream);
     	TarArchive tarArchive = TarArchive.CreateOutputTarArchive(gzoStream);
     
-    	// Note that the RootPath is currently case sensitive and must be forward slashes e.g. "c:/temp";
+    	// Note that the RootPath is currently case sensitive and must be forward slashes e.g. "c:/temp"
+    	// and must not end with a slash.
     	// This is scheduled for fix in next release
     	tarArchive.RootPath = sourceDirectory.Replace('\\', '/');
-    	if (!tarArchive.RootPath.EndsWith("/"))
-    		tarArchive.RootPath += "/";		// Otherwise each entry's folder path starts with a "/"
+    	if (tarArchive.RootPath.EndsWith("/"))
+    		tarArchive.RootPath = tarArchive.RootPath.Remove(tarArchive.RootPath.Length - 1);	// Otherwise cuts off first char of filename
     
     	AddDirectoryFilesToTar(tarArchive, sourceDirectory, true);
     
     	tarArchive.Close();
     }
     private void AddDirectoryFilesToTar(TarArchive tarArchive, string sourceDirectory, bool recurse) {
+    
+    	// Optionally, write an entry for the directory itself.
+    	// Specify false for recursion here if we will add the directory's files individually.
+    	//
+    	TarEntry tarEntry = TarEntry.CreateEntryFromFile(sourceDirectory);
+    	tarArchive.WriteEntry(tarEntry, false);
+    
+    	// Write each file to the tar.
+    	//
     	string[] filenames = Directory.GetFiles(sourceDirectory);
     	foreach (string filename in filenames) {
     		TarEntry tarEntry = TarEntry.CreateEntryFromFile(filename);
