@@ -1,4 +1,6 @@
-# Changes for v0.86.0.518
+[SharpZipLib_MainPage|Back to SharpZipLib - Main Page]
+
+# Changes for v0.86.0.518 (released 2010/06/14)
 
 Breaking changes
 * In FastZip, the NameFilter erroneously removed too many escapes from regex. ZIP-1654. Contributed by John Lemberger.
@@ -218,3 +220,6 @@ Bug fixes, and workarounds for issues with other software
 * Changed many internal Get/Set methods into C# properties.
 * The base methods in the Deflater/Inflater Streams are now called correctly; it should work to use this construct (at least in my CVS library it does): new InflaterInputStream(new DeflaterOutputStream(new IOStream());
 * Fixed bug: DeflateFast had a bug which is now (hopefully) gone. This bug was in the original Java version too. (But please test fast deflate (compression level 1-3))
+
+
+[[Back to SharpZipLib - Main Page|Home]]
