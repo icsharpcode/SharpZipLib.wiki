@@ -65,7 +65,9 @@ this easy example may be all you need.
 
 #  Simple full extract from a TGZ (.tar.gz) 
 
-A Unix TGZ performs the equivalent of a Zip archive in Windows, providing concatenation of multiple files (tar) with compression (gzip). 
+A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip). 
+
+This is almost the equivalent of a Zip archive in Windows, but the format does not allow directly adding or replacing files within the archive. This is because all the files are concatenated into a single file (tar) which is then compressed as a unit. Updating this would require the decompressing into the original tar, updating, and recompressing the entire thing. 
 
     
     C#
@@ -201,7 +203,7 @@ This example recurses down a directory structure adding all the files.
     	//
     	string[] filenames = Directory.GetFiles(sourceDirectory);
     	foreach (string filename in filenames) {
-    		TarEntry tarEntry = TarEntry.CreateEntryFromFile(filename);
+    		tarEntry = TarEntry.CreateEntryFromFile(filename);
     		tarArchive.WriteEntry(tarEntry, true);
     	}
     
