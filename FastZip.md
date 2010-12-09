@@ -163,4 +163,55 @@ You can set events which will fire on each file. This gives you the opportunity 
     }
 
 
+    
+    VB
+    Imports ICSharpCode.SharpZipLib.Zip
+    Imports ICSharpCode.SharpZipLib.Core
+    Imports System.Windows.Forms
+    
+    Dim _stop As Boolean
+    
+    Public Sub TestFastZipUnpack(ByVal zipFileName As String, ByVal targetDir As String)
+    
+    	Dim events As FastZipEvents = New FastZipEvents()
+    	events.ProcessFile = AddressOf ProcessFileMethod
+    	Dim fastZip As FastZip = New FastZip(events)
+    
+    	' The only way to conditionally extraxt files in FastZip is to use the fileFilter and directoryFilter arguments.
+    	' The filter is a list of regex values separated with semi-colon. An entry starting with - is an exclusion.
+    	' See the NameFilter class for more examples.
+    	' The following expression includes all name ending in '.dat' with the exception of 'dummy.dat'
+    	Dim fileFilter As String = "+\.dat$;-^dummy\.dat$"
+    	Dim directoryFilter As String = Nothing
+    	Dim restoreDateTime As Boolean = True
+    
+    	' Will prompt to overwrite if target filenames already exist
+    	fastZip.ExtractZip(zipFileName, targetDir, fastZip.Overwrite.Prompt, AddressOf OverwritePrompt, _
+    						 fileFilter, directoryFilter, restoreDateTime)
+    End Sub
+    
+    Private Function OverwritePrompt(ByVal fileName As String) As Boolean
+    
+    	' In this method you can choose whether to overwrite a file.
+    	Dim dr As DialogResult = MessageBox.Show("Overwrite " + fileName, "Overwrite?", MessageBoxButtons.YesNoCancel)
+    	If (dr = DialogResult.Cancel) Then
+    		_stop = True
+    		' Must return true if we want to abort processing, so that the ProcessFileMethod will be called.
+    		' When the ProcessFileMethod sets ContinueRunning false, processing will immediately stop.
+    		Return True
+    	End If
+    	Return dr = DialogResult.Yes
+    End Function
+    
+    Private Sub ProcessFileMethod(ByVal sender As Object, ByVal args As ScanEventArgs)
+    
+    	Dim fileName As String = args.Name
+    	' To stop all further processing, set args.ContinueRunning = false
+    	If (_stop) Then
+    		args.ContinueRunning = False
+    	End If
+    
+    End Sub
+    
+
 [[SharpZipLib - Main Page|Home]]
