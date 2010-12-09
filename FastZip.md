@@ -82,6 +82,10 @@ You can set events which will fire on each file. This gives you the opportunity 
 #  How to extract a Zip File using FastZip
 
     
+    C#
+    using System;
+    using ICSharpCode.SharpZipLib.Zip;
+    
     public void TestFastZipUnpack(string zipFileName, string targetDir) {
     
     	FastZip fastZip = new FastZip();
@@ -89,6 +93,73 @@ You can set events which will fire on each file. This gives you the opportunity 
     
     	// Will always overwrite if target filenames already exist
     	fastZip.ExtractZip(zipFileName, targetDir, fileFilter);
+    }
+
+
+    
+    VB
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    Public Sub TestFastZipUnpack(ByVal zipFileName As String, ByVal targetDir As String)
+    
+    	Dim fastZip As FastZip = New FastZip()
+    	Dim fileFilter As String = Nothing
+    
+    	fastZip.ExtractZip(zipFileName, targetDir, fileFilter)
+    End Sub
+
+
+#  How to extract a Zip File using FastZip with Name Filter and Confirm Overwrite
+
+    
+    C#
+    using System;
+    using System.Windows.Forms;
+    using ICSharpCode.SharpZipLib.Core;
+    using ICSharpCode.SharpZipLib.Zip;
+    
+    private bool _stop;
+    
+    public void TestFastZipUnpack(string zipFileName, string targetDir) {
+    
+    	// Set the method that will be called on each file before extraction but after the OverwritePrompt (if applicable)
+    	FastZipEvents events = new FastZipEvents();
+    	events.ProcessFile = ProcessFileMethod;
+    	FastZip fastZip = new FastZip(events);
+    
+    	// To conditionally extract files in FastZip, use the fileFilter and directoryFilter arguments.
+    	// The filter is a list of regex values separated with semi-colon. An entry starting with - is an exclusion.
+    	// See the NameFilter class for more details.
+    	// The following expression includes all name ending in '.dat' with the exception of 'dummy.dat'
+    	string fileFilter = @"+\.dat$;-^dummy\.dat$";
+    	string directoryFilter = null;
+    	bool restoreDateTime = true;
+    
+    	// Will prompt to overwrite if target filenames already exist
+    	fastZip.ExtractZip(zipFileName, targetDir, FastZip.Overwrite.Prompt, OverwritePrompt,
+    				fileFilter, directoryFilter, restoreDateTime);
+    }
+    
+    private bool OverwritePrompt(string fileName) {
+    
+    	// In this method you can choose whether to overwrite a file.
+    	DialogResult dr = MessageBox.Show("Overwrite " + fileName, "Overwrite?", MessageBoxButtons.YesNoCancel);
+    	if (dr == DialogResult.Cancel) {
+    		_stop = true;
+    		// Must return true if we want to abort processing, so that the ProcessFileMethod will be called.
+    		// When the ProcessFileMethod sets ContinueRunning false, processing will immediately stop.
+    		return true;
+    	}
+    	return dr == DialogResult.Yes;
+    }
+    
+    private void ProcessFileMethod(object sender, ScanEventArgs args) {
+    
+    	string fileName = args.Name;
+    	// To stop all further processing, set args.ContinueRunning = false
+    	if (_stop) {
+    		args.ContinueRunning = false;
+    	}
     }
 
 
