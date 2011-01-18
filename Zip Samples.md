@@ -38,11 +38,12 @@ While this example is purely disk files, the next following example shows how to
     		// Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
     		//   newEntry.AESKeySize = 256;
     
-    		// To permit the zip to be unpacked by built-in extractor in WinXP and Server2003, and other older code,
+    		// To permit the zip to be unpacked by built-in extractor in WinXP and Server2003, WinZip 8, Java, and other older code,
     		// you need to do one of the following: Specify UseZip64.Off, or set the Size.
-    		// If the file may be bigger than 4GB, or you do not need WinXP built-in compatibility, you do not need either.
+    		// If the file may be bigger than 4GB, or you do not need WinXP built-in compatibility, you do not need either,
+    		// but the zip will be in Zip64 format which not all utilities can understand.
     		//   zipStream.UseZip64 = UseZip64.Off;
-    		//   newEntry.Size = the file size;
+    		newEntry.Size = the file size;
     
     		zipStream.PutNextEntry(newEntry);
     
@@ -60,9 +61,11 @@ While this example is purely disk files, the next following example shows how to
 
 
 
+
 #  Create a Zip from/to a memory stream or byte array
 
-This sample concentrates on the differences for memorystream output, and omits multiple entries, passwords, etc. See the code sample above for those and other options.
+This sample concentrates on the differences for memorystream output, the most important of which is setting IsStreamOwner = false so that the Close (which is needed to finish up the output) does not close the underlying memorystream.
+For multiple entries, passwords, etc, see the code sample above.
 
     
     using ICSharpCode.SharpZipLib.Zip;
@@ -99,6 +102,7 @@ This sample concentrates on the differences for memorystream output, and omits m
     	byte[] byteArrayOut = outputMemStream.GetBuffer();
     	long len = outputMemStream.Length;
     }
+
 
 
 
@@ -259,6 +263,7 @@ This example includes disk vs memorystream.
     	_zipOut.IsStreamOwner = false;	// False stops the Close also Closing the underlying stream.
     
     	// To output to a disk file, replace the above with
+    	//
     	//   FileStream fsOut = File.Create(newZipFileName);
     	//   _zipOut = new ZipOutputStream(fsOut);
     	//   _zipOut.IsStreamOwner = true;	// Makes the Close also Close the underlying stream.
@@ -311,16 +316,24 @@ This example includes disk vs memorystream.
     }
 
 
+
+
+
 # Unpack a zip using ZipInputStream (eg for Unseekable input streams)
 
 The ZipInputStream has one major advantage over using ZipFile to read a zip:
-it can read from an unseekable input stream.
+it can read from an unseekable input stream - such as a WebClient download.
 
     
-    public void GetViaZipInput(string zipPathname, string outFolder) {
+    // Calling example:
+    	WebClient webClient = new WebClient();
+    	Stream data = webClient.OpenRead("http://www.example.com/test.zip");
+    	// This stream cannot be opened with the ZipFile class because CanSeek is false.
+    	GetViaZipInput(data, @"c:\temp");
     
-    	FileStream fs = new FileStream(zipPathname, FileMode.Open, FileAccess.Read);
-    	ZipInputStream zipInputStream = new ZipInputStream(fs);
+    public void GetViaZipInput(Stream zipStream, string outFolder) {
+    
+    	ZipInputStream zipInputStream = new ZipInputStream(zipStream);
     	ZipEntry zipEntry = zipInputStream.GetNextEntry();
     	while (zipEntry != null) {
     		String entryFileName = zipEntry.Name;
@@ -346,3 +359,5 @@ it can read from an unseekable input stream.
     	}
     }
 
+
+[[Back to Code Reference main page|Code Reference]]
