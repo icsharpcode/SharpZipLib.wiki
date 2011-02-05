@@ -15,12 +15,15 @@ This sample illustrates many aspects:
 While this example is purely disk files, the next following example shows how to use memory stream for input and output.
 
     
+    C#
+    using System;
+    using System.IO;
     using ICSharpCode.SharpZipLib.Core;
     using ICSharpCode.SharpZipLib.Zip;
     
-    // Compresses the supplied list of disk files, and creates a zip file on disk named as outPathname.
+    // Compresses the files in the nominated folder, and creates a zip file on disk named as outPathname.
     //
-    public void CreateSample(string outPathname, string password, List<String> contents) {
+    public void CreateSample(string outPathname, string password, string folderName) {
     
     	FileStream fsOut = File.Create(outPathname);
     	ZipOutputStream zipStream = new ZipOutputStream(fsOut);
@@ -29,11 +32,15 @@ While this example is purely disk files, the next following example shows how to
     
     	zipStream.Password = password;	// optional. Null is the same as not setting.
     
-    	foreach (string filename in contents) {
+    	string[] files = Directory.GetFiles(folderName);
+    
+    	foreach (string filename in files) {
+    
+    		FileInfo fi = new FileInfo(filename);
     
     		string entryName = ZipEntry.CleanName(filename); // Removes drive from name and fixes slash direction
     		ZipEntry newEntry = new ZipEntry(entryName);
-    		newEntry.DateTime = DateTime.Now;
+    		newEntry.DateTime = fi.LastWriteTime; // Note the zip format stores 2 second granularity
     
     		// Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
     		//   newEntry.AESKeySize = 256;
@@ -43,7 +50,7 @@ While this example is purely disk files, the next following example shows how to
     		// If the file may be bigger than 4GB, or you do not need WinXP built-in compatibility, you do not need either,
     		// but the zip will be in Zip64 format which not all utilities can understand.
     		//   zipStream.UseZip64 = UseZip64.Off;
-    		newEntry.Size = the file size;
+    		newEntry.Size = fi.Length;
     
     		zipStream.PutNextEntry(newEntry);
     
@@ -58,6 +65,55 @@ While this example is purely disk files, the next following example shows how to
     	zipStream.IsStreamOwner = true;	// Makes the Close also Close the underlying stream
     	zipStream.Close();
     }
+
+
+    
+    VB
+    Imports System
+    Imports System.IO
+    Imports ICSharpCode.SharpZipLib.Core
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    Public Sub CreateSample(outPathname As String, password As String, folderName As String)
+    
+    	Dim fsOut As FileStream = File.Create(outPathname)
+    	Dim zipStream As New ZipOutputStream(fsOut)
+    
+    	zipStream.SetLevel(3) 	'0-9, 9 being the highest level of compression
+    	zipStream.Password = password 	' optional. Null is the same as not setting.
+    	Dim files As String() = Directory.GetFiles(folderName)
+    
+    	For Each filename As String In files
+    
+    		Dim fi As New FileInfo(filename)
+    
+    		Dim entryName As String = ZipEntry.CleanName(filename) ' Removes drive from name and fixes slash direction
+    		Dim newEntry As New ZipEntry(entryName)
+    		newEntry.DateTime = fi.LastWriteTime 	' Note the zip format stores 2 second granularity
+    
+    		' Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
+    		'   newEntry.AESKeySize = 256;
+    
+    		' To permit the zip to be unpacked by built-in extractor in WinXP and Server2003, WinZip 8, Java, and other older code,
+    		' you need to do one of the following: Specify UseZip64.Off, or set the Size.
+    		' If the file may be bigger than 4GB, or you do not need WinXP built-in compatibility, you do not need either,
+    		' but the zip will be in Zip64 format which not all utilities can understand.
+    		'   zipStream.UseZip64 = UseZip64.Off;
+    		newEntry.Size = fi.Length
+    
+    		zipStream.PutNextEntry(newEntry)
+    
+    		' Zip the file in buffered chunks
+    		' the "using" will close the stream even if an exception occurs
+    		Dim buffer As Byte() = New Byte(4095) {}
+    		Using streamReader As FileStream = File.OpenRead(filename)
+    			StreamUtils.Copy(streamReader, zipStream, buffer)
+    		End Using
+    		zipStream.CloseEntry()
+    	Next
+    	zipStream.IsStreamOwner = True	' Makes the Close also Close the underlying stream
+    	zipStream.Close()
+    End Sub
 
 
 
@@ -323,6 +379,7 @@ This example includes disk vs memorystream.
 
 The ZipInputStream has one major advantage over using ZipFile to read a zip:
 it can read from an unseekable input stream - such as a WebClient download.
+However it currently cannot decode AES encrypted zips.
 
     
     // Calling example:
