@@ -67,8 +67,6 @@ this easy example may be all you need.
 
 A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip). 
 
-This is almost the equivalent of a Zip archive in Windows, but the format does not allow directly adding or replacing files within the archive. This is because all the files are concatenated into a single file (tar) which is then compressed as a unit. Updating this would require the decompressing into the original tar, updating, and recompressing the entire thing. 
-
     
     C#
     using ICSharpCode.SharpZipLib.GZip;
@@ -181,11 +179,11 @@ This example recurses down a directory structure adding all the files.
     	TarArchive tarArchive = TarArchive.CreateOutputTarArchive(gzoStream);
     
     	// Note that the RootPath is currently case sensitive and must be forward slashes e.g. "c:/temp"
-    	// and must not end with a slash.
+    	// and must not end with a slash, otherwise cuts off first char of filename
     	// This is scheduled for fix in next release
     	tarArchive.RootPath = sourceDirectory.Replace('\\', '/');
     	if (tarArchive.RootPath.EndsWith("/"))
-    		tarArchive.RootPath = tarArchive.RootPath.Remove(tarArchive.RootPath.Length - 1);	// Otherwise cuts off first char of filename
+    		tarArchive.RootPath = tarArchive.RootPath.Remove(tarArchive.RootPath.Length - 1);
     
     	AddDirectoryFilesToTar(tarArchive, sourceDirectory, true);
     
@@ -214,3 +212,20 @@ This example recurses down a directory structure adding all the files.
     	}
     }
 
+
+
+# Create a TAR or TGZ with control over filenames and data source
+
+This shows how to create a tar archive, using manual creation of entries and copying data to output.
+Also there is the option to gzip that at the same time.
+
+    
+
+
+# Updating files within a .tgz (.tar.gzip)
+
+The Unix .tgz or .tar.gz format is almost the equivalent of a Zip archive in Windows, but this combination does not allow directly adding or replacing files within the archive. This is because all the files are concatenated into a single file (tar) which is then compressed as a unit. 
+
+Updating items within this would require the decompressing into the original tar, creating a new tar from the old one plus changes, and recompressing the entire thing. 
+
+[[Back to Code Reference main page|Code Reference]]
