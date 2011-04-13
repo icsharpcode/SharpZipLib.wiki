@@ -124,6 +124,7 @@ This sample concentrates on the differences for memorystream output, the most im
 For multiple entries, passwords, etc, see the code sample above.
 
     
+    C#
     using ICSharpCode.SharpZipLib.Zip;
     
     // Compresses the supplied memory stream, naming it as zipEntryName, into a zip,
@@ -160,6 +161,40 @@ For multiple entries, passwords, etc, see the code sample above.
     }
 
 
+    
+    VB
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    ' Compresses the supplied memory stream, naming it as zipEntryName, into a zip,
+    ' which is returned as a memory stream or a byte array.
+    '
+    Public Function CreateToMemoryStream(memStreamIn As MemoryStream, zipEntryName As String) As MemoryStream
+    
+    	Dim outputMemStream As New MemoryStream()
+    	Dim zipStream As New ZipOutputStream(outputMemStream)
+    
+    	zipStream.SetLevel(3)		'0-9, 9 being the highest level of compression
+    	Dim newEntry As New ZipEntry(zipEntryName)
+    	newEntry.DateTime = DateTime.Now
+    
+    	zipStream.PutNextEntry(newEntry)
+    
+    	StreamUtils.Copy(memStreamIn, zipStream, New Byte(4095) {})
+    	zipStream.CloseEntry()
+    
+    	zipStream.IsStreamOwner = False		' False stops the Close also Closing the underlying stream.
+    	zipStream.Close()			' Must finish the ZipOutputStream before using outputMemStream.
+    	outputMemStream.Position = 0
+    	Return outputMemStream
+    
+    	' Alternative outputs:
+    	' ToArray is the cleaner and easiest to use correctly with the penalty of duplicating allocated memory.
+    	Dim byteArrayOut As Byte() = outputMemStream.ToArray()
+    
+    	' GetBuffer returns a raw buffer raw and so you need to account for the true length yourself.
+    	Dim byteArrayOut As Byte() = outputMemStream.GetBuffer()
+    	Dim len As Long = outputMemStream.Length
+    End Function
 
 
 #  Create a Zip as a browser download attachment in IIS
@@ -171,6 +206,7 @@ By writing directly to the Response OutputStream, zip download starts immediatel
 For inputting from a memorystream instead of disk files, or passwording etc, see the samples above.
 
     
+    C#
     // the aspx page has just one line e.g. <%@ Page language="c#" Codebehind=...
     // but if you must run this from within a page that has other output, start with a Response.Clear();
     
@@ -226,7 +262,60 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     }
 
 
-
+    
+    VB
+    ' the aspx page has just one line e.g. <%@ Page language="vb" Codebehind=...
+    ' but if you must run this from within a page that has other output, start with a Response.Clear()
+    
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    ' This will accumulate each of the files named in the fileList into a zip file,
+    ' and stream it to the browser.
+    ' This approach writes directly to the Response OutputStream.
+    ' The browser starts to receive data immediately which should avoid timeout problems.
+    ' This also avoids an intermediate memorystream, saving memory on large files.
+    '
+    Private Sub DownloadZipToBrowser(zipFileList As List(Of String))
+    
+    	Response.ContentType = "application/zip"
+    	' If the browser is receiving a mangled zipfile, IIS Compression may cause this problem. Some members have found that
+    	'    Response.ContentType = "application/octet-stream"     has solved this. May be specific to Internet Explorer.
+    
+    	Response.AppendHeader("content-disposition", "attachment; filename=""Download.zip""")
+    	response.CacheControl = "Private"
+    	response.Cache.SetExpires(DateTime.Now.AddMinutes(3))
+    	' or put a timestamp in the filename in the content-disposition
+    	Dim buffer As Byte() = New Byte(4095) {}
+    
+    	Dim zipOutputStream As New ZipOutputStream(Response.OutputStream)
+    	zipOutputStream.SetLevel(3)		'0-9, 9 being the highest level of compression
+    	For Each fileName As String In zipFileList
+    
+    		Dim fs As Stream = File.OpenRead(fileName)
+    		' or any suitable inputstream
+    		Dim entry As New ZipEntry(ZipEntry.CleanName(fileName))
+    		entry.Size = fs.Length
+    		' Setting the Size provides WinXP built-in extractor compatibility,
+    		'  but if not available, you can set zipOutputStream.UseZip64 = UseZip64.Off instead.
+    
+    		zipOutputStream.PutNextEntry(entry)
+    
+    		Dim count As Integer = fs.Read(buffer, 0, buffer.Length)
+    		While count > 0
+    			zipOutputStream.Write(buffer, 0, count)
+    			count = fs.Read(buffer, 0, buffer.Length)
+    			If Not Response.IsClientConnected Then
+    				Exit While
+    			End If
+    			Response.Flush()
+    		End While
+    		fs.Close()
+    	Next
+    	zipOutputStream.Close()
+    
+    	Response.Flush()
+    	Response.[End]()
+    End Sub
 
 
 
@@ -241,6 +330,7 @@ This sample illustrates many aspects:
 While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
 
     
+    C#
     using ICSharpCode.SharpZipLib.Core;
     using ICSharpCode.SharpZipLib.Zip;
     
@@ -284,9 +374,55 @@ While this example is purely disk files, scroll down where other inputs and outp
     		}
     	}
     }
+
+
     
-
-
+    VB
+    Imports ICSharpCode.SharpZipLib.Core
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    Public Sub ExtractZipFile(archiveFilenameIn As String, password As String, outFolder As String)
+    	Dim zf As ZipFile = Nothing
+    	Try
+    		Dim fs As FileStream = File.OpenRead(archiveFilenameIn)
+    		zf = New ZipFile(fs)
+    		If Not [String].IsNullOrEmpty(password) Then	' AES encrypted entries are handled automatically
+    			zf.Password = password
+    		End If
+    		For Each zipEntry As ZipEntry In zf
+    			If Not zipEntry.IsFile Then		' Ignore directories
+    				Continue For
+    			End If
+    			Dim entryFileName As [String] = zipEntry.Name
+    			' to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
+    			' Optionally match entrynames against a selection list here to skip as desired.
+    			' The unpacked length is available in the zipEntry.Size property.
+    
+    			Dim buffer As Byte() = New Byte(4095) {}	' 4K is optimum
+    			Dim zipStream As Stream = zf.GetInputStream(zipEntry)
+    
+    			' Manipulate the output filename here as desired.
+    			Dim fullZipToPath As [String] = Path.Combine(outFolder, entryFileName)
+    			Dim directoryName As String = Path.GetDirectoryName(fullZipToPath)
+    			If directoryName.Length > 0 Then
+    				Directory.CreateDirectory(directoryName)
+    			End If
+    
+    			' Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
+    			' of the file, but does not waste memory.
+    			' The "Using" will close the stream even if an exception occurs.
+    			Using streamWriter As FileStream = File.Create(fullZipToPath)
+    				StreamUtils.Copy(zipStream, streamWriter, buffer)
+    			End Using
+    		Next
+    	Finally
+    		If zf IsNot Nothing Then
+    			zf.IsStreamOwner = True		' Makes close also shut the underlying stream
+    			' Ensure we release resources
+    			zf.Close()
+    		End If
+    	End Try
+    End Sub
 
 
 
@@ -300,6 +436,7 @@ This sample illustrates two major aspects:
 This example includes disk vs memorystream.
 
     
+    C#
     using ICSharpCode.SharpZipLib.Core;
     using ICSharpCode.SharpZipLib.Zip;
     
@@ -370,6 +507,80 @@ This example includes disk vs memorystream.
     		}
     	}
     }
+
+
+    
+    VB
+    Imports ICSharpCode.SharpZipLib.Core
+    Imports ICSharpCode.SharpZipLib.Zip
+    
+    Private _zipOut As ZipOutputStream
+    Private _buffer As Byte() = New Byte(4095) {}
+    
+    ' This example illustrates reading an input disk file (or any input stream),
+    ' extracting the individual files, including from embedded zipfiles,
+    ' and writing them to a new zipfile with an output memorystream or disk file.
+    '
+    Public Sub DoRebuildFile(zipFileIn As String, password As String)
+    
+    	Dim inStream As Stream = File.OpenRead(zipFileIn)
+    
+    	Dim outputMemStream As New MemoryStream()
+    	_zipOut = New ZipOutputStream(outputMemStream)
+    	_zipOut.IsStreamOwner = False	' False stops the Close also Closing the underlying stream.
+    
+    	' To output to a disk file, replace the above with
+    	'
+    	'   FileStream fsOut = File.Create(newZipFileName);
+    	'   _zipOut = new ZipOutputStream(fsOut);
+    	'   _zipOut.IsStreamOwner = true;	' Makes the Close also Close the underlying stream.
+    
+    	_zipOut.SetLevel(3)
+    	_zipOut.Password = password		' optional
+    	RecursiveExtractRebuild(inStream)
+    	inStream.Close()
+    
+    	' Must finish the ZipOutputStream to finalise output before using outputMemStream.
+    	_zipOut.Close()
+    
+    	outputMemStream.Position = 0
+    
+    	' At this point the underlying output memory stream (outputMemStream) contains the zip.
+    	' If outputting to a web response, see the "Create a Zip as a browser download attachment in IIS" example above.
+    	' See the "Create a Zip to a memory stream or byte array" example for other output options.
+    End Sub
+    
+    ' Calls itself recursively if embedded zip
+    '
+    Private Sub RecursiveExtractRebuild(str As Stream)
+    
+    	Dim zipFile As New ZipFile(str)
+    	zipFile.IsStreamOwner = False
+    
+    	For Each zipEntry As ZipEntry In zipFile
+    		If Not zipEntry.IsFile Then
+    			Continue For
+    		End If
+    		Dim entryFileName As [String] = zipEntry.Name	' or Path.GetFileName(zipEntry.Name) to omit folder
+    		' Specify any other filtering here.
+    
+    		Dim zipStream As Stream = zipFile.GetInputStream(zipEntry)
+    		' Zips-within-zips are extracted. If you don't want this and wish to keep embedded zips as-is, just delete these 3 lines. 
+    		If entryFileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) Then
+    			RecursiveExtractRebuild(zipStream)
+    		Else
+    			Dim newEntry As New ZipEntry(entryFileName)
+    			newEntry.DateTime = zipEntry.DateTime
+    			newEntry.Size = zipEntry.Size
+    			' Setting the Size will allow the zip to be unpacked by XP's built-in extractor and other older code.
+    
+    			_zipOut.PutNextEntry(newEntry)
+    
+    			StreamUtils.Copy(zipStream, _zipOut, _buffer)
+    			_zipOut.CloseEntry()
+    		End If
+    	Next
+    End Sub
 
 
 
