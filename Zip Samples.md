@@ -314,7 +314,7 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     	zipOutputStream.Close()
     
     	Response.Flush()
-    	Response.[End]()
+    	Response.End()
     End Sub
 
 
@@ -593,6 +593,7 @@ it can read from an unseekable input stream - such as a WebClient download.
 However it currently cannot decode AES encrypted zips.
 
     
+    C#
     // Calling example:
     	WebClient webClient = new WebClient();
     	Stream data = webClient.OpenRead("http://www.example.com/test.zip");
@@ -626,6 +627,44 @@ However it currently cannot decode AES encrypted zips.
     		zipEntry = zipInputStream.GetNextEntry();
     	}
     }
+
+
+    
+    VB
+    ' Calling example:
+    	Dim webClient As new WebClient()
+    	Dim data As Stream = webClient.OpenRead("http://www.example.com/test.zip")
+    	' This stream cannot be opened with the ZipFile class because CanSeek is false.
+    	GetViaZipInput(data, "c:\temp")
+    
+    Public Sub GetViaZipInput(zipStream As Stream, outFolder As String)
+    
+    	Dim zipInputStream As New ZipInputStream(zipStream)
+    	Dim zipEntry As ZipEntry = zipInputStream.GetNextEntry()
+    	While zipEntry IsNot Nothing
+    		Dim entryFileName As [String] = zipEntry.Name
+    		' to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
+    		' Optionally match entrynames against a selection list here to skip as desired.
+    		' The unpacked length is available in the zipEntry.Size property.
+    
+    		Dim buffer As Byte() = New Byte(4095) {}	' 4K is optimum
+    
+    		' Manipulate the output filename here as desired.
+    		Dim fullZipToPath As [String] = Path.Combine(outFolder, entryFileName)
+    		Dim directoryName As String = Path.GetDirectoryName(fullZipToPath)
+    		If directoryName.Length > 0 Then
+    			Directory.CreateDirectory(directoryName)
+    		End If
+    
+    		' Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
+    		' of the file, but does not waste memory.
+    		' The "using" will close the stream even if an exception occurs.
+    		Using streamWriter As FileStream = File.Create(fullZipToPath)
+    			StreamUtils.Copy(zipInputStream, streamWriter, buffer)
+    		End Using
+    		zipEntry = zipInputStream.GetNextEntry()
+    	End While
+    End Sub
 
 
 [[Back to Code Reference main page|Code Reference]]
