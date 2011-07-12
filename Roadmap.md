@@ -15,6 +15,8 @@
 * LZMA compression (7Zip)
 * LZO compression
 * PPMD support (WinZIP PPMD)
+* .NET4 Project/Binary
+
 
 # Off the wall things to consider
 
