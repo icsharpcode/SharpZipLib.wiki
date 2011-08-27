@@ -34,8 +34,7 @@ While this example is purely disk files, the next following example shows how to
     
     	// This setting will strip the leading part of the folder path in the entries, to
     	// make the entries relative to the starting folder.
-    	// To include the full path for each entry up to the drive root,
-    	// assign folderOffset = 0.
+    	// To include the full path for each entry up to the drive root, assign folderOffset = 0.
     	int folderOffset = folderName.Length + (folderName.EndsWith("\\") ? 0 : 1);
     
     	CompressFolder(folderName, zipStream, folderOffset);
@@ -93,22 +92,42 @@ While this example is purely disk files, the next following example shows how to
     Imports ICSharpCode.SharpZipLib.Core
     Imports ICSharpCode.SharpZipLib.Zip
     
+    ' Compresses the files in the nominated folder, and creates a zip file on disk named as outPathname.
+    '
     Public Sub CreateSample(outPathname As String, password As String, folderName As String)
     
     	Dim fsOut As FileStream = File.Create(outPathname)
     	Dim zipStream As New ZipOutputStream(fsOut)
     
-    	zipStream.SetLevel(3) 	'0-9, 9 being the highest level of compression
-    	zipStream.Password = password 	' optional. Null is the same as not setting.
-    	Dim files As String() = Directory.GetFiles(folderName)
+    	zipStream.SetLevel(3)		'0-9, 9 being the highest level of compression
+    	zipStream.Password = password	' optional. Null is the same as not setting.
+    
+    	' This setting will strip the leading part of the folder path in the entries, to
+    	' make the entries relative to the starting folder.
+    	' To include the full path for each entry up to the drive root, assign folderOffset = 0.
+    	Dim folderOffset As Integer = folderName.Length + (If(folderName.EndsWith("\"), 0, 1))
+    
+    	CompressFolder(folderName, zipStream, folderOffset)
+    
+    	zipStream.IsStreamOwner = True
+    	' Makes the Close also Close the underlying stream
+    	zipStream.Close()
+    End Sub
+    
+    ' Recurses down the folder structure
+    '
+    Private Sub CompressFolder(path As String, zipStream As ZipOutputStream, folderOffset As Integer)
+    
+    	Dim files As String() = Directory.GetFiles(path)
     
     	For Each filename As String In files
     
     		Dim fi As New FileInfo(filename)
     
-    		Dim entryName As String = ZipEntry.CleanName(filename) ' Removes drive from name and fixes slash direction
+    		Dim entryName As String = filename.Substring(folderOffset)	' Makes the name in zip based on the folder
+    		entryName = ZipEntry.CleanName(entryName)		' Removes drive from name and fixes slash direction
     		Dim newEntry As New ZipEntry(entryName)
-    		newEntry.DateTime = fi.LastWriteTime 	' Note the zip format stores 2 second granularity
+    		newEntry.DateTime = fi.LastWriteTime			' Note the zip format stores 2 second granularity
     
     		' Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
     		'   newEntry.AESKeySize = 256;
@@ -130,10 +149,11 @@ While this example is purely disk files, the next following example shows how to
     		End Using
     		zipStream.CloseEntry()
     	Next
-    	zipStream.IsStreamOwner = True	' Makes the Close also Close the underlying stream
-    	zipStream.Close()
+    	Dim folders As String() = Directory.GetDirectories(path)
+    	For Each folder As String In folders
+    		CompressFolder(folder, zipStream, folderOffset)
+    	Next
     End Sub
-
 
 
 
