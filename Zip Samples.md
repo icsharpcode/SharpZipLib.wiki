@@ -32,13 +32,30 @@ While this example is purely disk files, the next following example shows how to
     
     	zipStream.Password = password;	// optional. Null is the same as not setting.
     
-    	string[] files = Directory.GetFiles(folderName);
+    	// This setting will strip the leading part of the folder path in the entries, to
+    	// make the entries relative to the starting folder.
+    	// To include the full path for each entry up to the drive root,
+    	// assign folderOffset = 0.
+    	int folderOffset = folderName.Length + (folderName.EndsWith("\\") ? 0 : 1);
+    
+    	CompressFolder(folderName, zipStream, folderOffset);
+    
+    	zipStream.IsStreamOwner = true;	// Makes the Close also Close the underlying stream
+    	zipStream.Close();
+    }
+    
+    // Recurses down the folder structure
+    //
+    private void CompressFolder(string path, ZipOutputStream zipStream, int folderOffset) {
+    
+    	string[] files = Directory.GetFiles(path);
     
     	foreach (string filename in files) {
     
     		FileInfo fi = new FileInfo(filename);
     
-    		string entryName = ZipEntry.CleanName(filename); // Removes drive from name and fixes slash direction
+    		string entryName = filename.Substring(folderOffset); // Makes the name in zip based on the folder
+    		entryName = ZipEntry.CleanName(entryName); // Removes drive from name and fixes slash direction
     		ZipEntry newEntry = new ZipEntry(entryName);
     		newEntry.DateTime = fi.LastWriteTime; // Note the zip format stores 2 second granularity
     
@@ -62,8 +79,10 @@ While this example is purely disk files, the next following example shows how to
     		}
     		zipStream.CloseEntry();
     	}
-    	zipStream.IsStreamOwner = true;	// Makes the Close also Close the underlying stream
-    	zipStream.Close();
+    	string[ ] folders = Directory.GetDirectories(path);
+    	foreach (string folder in folders) {
+    		CompressFolder(folder, zipStream, folderOffset);
+    	}
     }
 
 
