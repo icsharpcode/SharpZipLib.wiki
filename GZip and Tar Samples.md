@@ -9,6 +9,7 @@ These samples cover handling them both individually and combined.
 Straightforward example showing how to extract the contents of a gzip.
 
     
+    C#
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Core;
@@ -36,6 +37,36 @@ Straightforward example showing how to extract the contents of a gzip.
     }
 
 
+    
+    VB
+    Imports System
+    Imports System.IO
+    Imports ICSharpCode.SharpZipLib.Core
+    Imports ICSharpCode.SharpZipLib.GZip
+    
+    ' Extracts the file contained within a GZip to the target dir.
+    ' A GZip can contain only one file, which by default is named the same as the GZip except
+    ' without the extension.
+    '
+    Public Sub ExtractGZipSample(gzipFileName As String, targetDir As String)
+    
+    	Dim dataBuffer As Byte() = New Byte(4095) {}
+    
+    	Using fs As System.IO.Stream = New FileStream(gzipFileName, FileMode.Open, FileAccess.Read)
+    		Using gzipStream As New GZipInputStream(fs)
+    
+    			' Change this to your needs
+    			Dim fnOut As String = Path.Combine(targetDir, Path.GetFileNameWithoutExtension(gzipFileName))
+    
+    			Using fsOut As FileStream = File.Create(fnOut)
+    				StreamUtils.Copy(gzipStream, fsOut, dataBuffer)
+    			End Using
+    		End Using
+    	End Using
+    End Sub
+
+
+
 
 
 #  Simple full extract from a Tar
@@ -59,6 +90,25 @@ this easy example may be all you need.
     
     	inStream.Close();
     }
+
+
+    
+    VB
+    Imports System
+    Imports System.IO
+    Imports ICSharpCode.SharpZipLib.Tar
+    
+    public void ExtractTar(String tarFileName, String destFolder) {
+    
+    	Stream inStream = File.OpenRead(tarFileName);
+    
+    	TarArchive tarArchive = TarArchive.CreateInputTarArchive(inStream);
+    	tarArchive.ExtractContents(destFolder);
+    	tarArchive.Close();
+    
+    	inStream.Close();
+    }
+
 
 
 
@@ -159,6 +209,49 @@ the contents to the nominated folder and allowing for skipping or renaming of in
     }
 
 
+    
+    VB
+    Imports System
+    Imports System.IO
+    Imports ICSharpCode.SharpZipLib.Tar
+    
+    ' Iterates through each file entry within the supplied tar,
+    ' extracting them to the nominated folder.
+    '
+    Public Sub ExtractTarByEntry(tarFileName As String, targetDir As String)
+    
+    	Using fsIn As New FileStream(tarFileName, FileMode.Open, FileAccess.Read)
+    
+    		' The TarInputStream reads a UNIX tar archive as an InputStream.
+    		'
+    		Dim tarIn As New TarInputStream(fsIn)
+    
+    		Dim tarEntry As TarEntry
+    
+    		While (InlineAssignHelper(tarEntry, tarIn.GetNextEntry())) IsNot Nothing
+    
+    			If tarEntry.IsDirectory Then
+    				Continue While
+    			End If
+    			' Converts the unix forward slashes in the filenames to windows backslashes
+    			'
+    			Dim name As String = tarEntry.Name.Replace("/"C, Path.DirectorySeparatorChar)
+    
+    			' Apply further name transformations here as necessary
+    			Dim outName As String = Path.Combine(targetDir, name)
+    
+    			Dim directoryName As String = Path.GetDirectoryName(outName)
+    			Directory.CreateDirectory(directoryName)
+    
+    			Dim outStr As New FileStream(outName, FileMode.Create)
+    			tarIn.CopyEntryContents(outStr)
+    			outStr.Close()
+    		End While
+    		tarIn.Close()
+    	End Using
+    End Sub
+
+
 
 
 
@@ -169,6 +262,11 @@ This example recurses down a directory structure adding all the files.
 
 For more advanced options giving control over filenames and data source, see the next example. 
 
+    
+    using System;
+    using System.IO;
+    using ICSharpCode.SharpZipLib.GZip;
+    using ICSharpCode.SharpZipLib.Tar;
     
     // Calling example
     	CreateTarGZ(@"c:\temp\gzip-test.tar.gz", @"c:\data");
@@ -214,6 +312,58 @@ For more advanced options giving control over filenames and data source, see the
     	}
     }
 
+
+    
+    VB
+    Imports System
+    Imports System.IO
+    Imports ICSharpCode.SharpZipLib.GZip
+    Imports ICSharpCode.SharpZipLib.Tar
+    
+    ' Calling example
+    	CreateTarGZ(@"c:\temp\gzip-test.tar.gz", @"c:\data");
+    
+    
+    Private Sub CreateTarGZ(tgzFilename As String, sourceDirectory As String)
+    	Dim outStream As Stream = File.Create(tgzFilename)
+    	Dim gzoStream As Stream = New GZipOutputStream(outStream)
+    	Dim tarArchive__1 As TarArchive = TarArchive.CreateOutputTarArchive(gzoStream)
+    
+    	' Note that the RootPath is currently case sensitive and must be forward slashes e.g. "c:/temp"
+    	' and must not end with a slash, otherwise cuts off first char of filename
+    	' This is scheduled for fix in next release
+    	tarArchive__1.RootPath = sourceDirectory.Replace("\"C, "/"C)
+    	If tarArchive__1.RootPath.EndsWith("/") Then
+    		tarArchive__1.RootPath = tarArchive__1.RootPath.Remove(tarArchive__1.RootPath.Length - 1)
+    	End If
+    
+    	AddDirectoryFilesToTar(tarArchive__1, sourceDirectory, True)
+    
+    	tarArchive__1.Close()
+    End Sub
+    Private Sub AddDirectoryFilesToTar(tarArchive As TarArchive, sourceDirectory As String, recurse As Boolean)
+    
+    	' Optionally, write an entry for the directory itself.
+    	' Specify false for recursion here if we will add the directory's files individually.
+    	'
+    	Dim tarEntry__1 As TarEntry = TarEntry.CreateEntryFromFile(sourceDirectory)
+    	tarArchive.WriteEntry(tarEntry__1, False)
+    
+    	' Write each file to the tar.
+    	'
+    	Dim filenames As String() = Directory.GetFiles(sourceDirectory)
+    	For Each filename As String In filenames
+    		tarEntry__1 = TarEntry.CreateEntryFromFile(filename)
+    		tarArchive.WriteEntry(tarEntry__1, True)
+    	Next
+    
+    	If recurse Then
+    		Dim directories As String() = Directory.GetDirectories(sourceDirectory)
+    		For Each directory__2 As String In directories
+    			AddDirectoryFilesToTar(tarArchive, directory__2, recurse)
+    		Next
+    	End If
+    End Sub
 
 
 
