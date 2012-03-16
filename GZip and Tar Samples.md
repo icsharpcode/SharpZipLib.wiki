@@ -166,6 +166,7 @@ A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip
 
 By contrast with the sample above, this sample traverses through the tar, one entry at a time, extracting
 the contents to the nominated folder and allowing for skipping or renaming of individual entries.
+Updated: Also handles Ascii translate, and fixes problem if TAR entry filename begins with a "\".
 
     
     using System;
@@ -175,16 +176,11 @@ the contents to the nominated folder and allowing for skipping or renaming of in
     // Iterates through each file entry within the supplied tar,
     // extracting them to the nominated folder.
     //
-    public void ExtractTarByEntry(string tarFileName, string targetDir) {
+    public void ExtractTarByEntry(string tarFileName, string targetDir, bool asciiTranslate) {
     
     	using (FileStream fsIn = new FileStream(tarFileName, FileMode.Open, FileAccess.Read)) {
-    
-    		// The TarInputStream reads a UNIX tar archive as an InputStream.
-    		//
     		TarInputStream tarIn = new TarInputStream(fsIn);
-    
     		TarEntry tarEntry;
-    
     		while ((tarEntry = tarIn.GetNextEntry()) != null) {
     
     			if (tarEntry.IsDirectory) {
@@ -194,17 +190,77 @@ the contents to the nominated folder and allowing for skipping or renaming of in
     			//
     			string name = tarEntry.Name.Replace('/', Path.DirectorySeparatorChar);
     
+    			// Remove any root e.g. '\' because a PathRooted filename defeats Path.Combine
+    			if (Path.IsPathRooted(name)) {
+    				name = name.Substring(Path.GetPathRoot(name).Length);
+    			}
+    
     			// Apply further name transformations here as necessary
     			string outName = Path.Combine(targetDir, name);
     
     			string directoryName = Path.GetDirectoryName(outName);
-    			Directory.CreateDirectory(directoryName);
+    			Directory.CreateDirectory(directoryName);		// Does nothing if directory exists
     
     			FileStream outStr = new FileStream(outName, FileMode.Create);
-    			tarIn.CopyEntryContents(outStr);
+    
+    			if (asciiTranslate) {
+    				CopyWithAsciiTranslate(tarIn, outStr);
+    			}
+    			else {
+    				tarIn.CopyEntryContents(outStr);
+    			}
     			outStr.Close();
     		}
     		tarIn.Close();
+    	}
+    }
+    
+    private void CopyWithAsciiTranslate(TarInputStream tarIn, Stream outStream) {
+    	byte[ ] buffer = new byte[4096];
+    	bool asciiKnown = false;
+    	bool isAscii = true;
+    	bool cr = false;
+    
+    	while (true) {
+    		int numRead = tarIn.Read(buffer, 0, buffer.Length);
+    		if (numRead <= 0) {
+    			break;
+    		}
+    		if (!asciiKnown) {
+    			int maxCheck = Math.Min(200, numRead);
+    			for (int i = 0; i < maxCheck; i++) {
+    				byte b = buffer[i];
+    				if (b < 8 || (b > 13 && b < 32) || b == 255) {
+    					isAscii = false;
+    					asciiKnown = true;
+    					break;
+    				}
+    			}
+    		}
+    		if (isAscii) {
+    			// Convert LF without CR to CRLF. Handle CRLF split over buffers.
+    			for (int i = 0; i < numRead; i++) {
+    				byte b = buffer[i];	// assuming plain Ascii and not UTF-16
+    				switch (b) {
+    					case 13:	// CR
+    						cr = true;
+    						break;
+    					case 10:	// LF
+    						if (!cr)
+    							outStream.WriteByte(13);
+    						else
+    							cr = false;
+    						break;
+    					default:
+    						cr = false;
+    						break;
+    				}
+    				outStream.WriteByte(b);
+    			}
+    		}
+    		else {
+    			outStream.Write(buffer, 0, numRead);
+    		}
     	}
     }
 
