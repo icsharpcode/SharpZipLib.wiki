@@ -29,7 +29,7 @@ Note that "\.txt" would still match a file such as "file.txtold" or "file.txt.ol
 
 # Create a zip with FastZip using progress events
 
-You can set events which will fire on each file. This gives you the opportunity to display a progress notification, and to decide whether to include each file.
+You can set events which will fire on each file. This gives you the opportunity to display a progress notification, and to decide whether to stop.
 
     
     using System;
@@ -62,9 +62,8 @@ You can set events which will fire on each file. This gives you the opportunity 
     	// file counts are easier as sizes take more work to calculate, and compression levels vary by file type
     
     	string fileName = args.Name;
-    	// To skip this file, set args.ContinueRunning = false
-    	// Only include files ending in ".txt"
-    	if (!fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+    	// To terminate the process, set args.ContinueRunning = false
+    	if (fileName == "stop on this file")
     		args.ContinueRunning = false;
     }
     
@@ -77,6 +76,7 @@ You can set events which will fire on each file. This gives you the opportunity 
     	}
     	return result;
     }
+
 
 
 #  How to extract a Zip File using FastZip
