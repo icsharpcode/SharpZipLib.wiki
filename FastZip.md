@@ -14,17 +14,37 @@ This page shows how to create and extract zip files using the FastZip class.
 
 ## &nbsp;Using the fileFilter parameter 
 
-If the file filter is not a null string, it is interpreted as a [regular expression](http://msdn.microsoft.com/en-us/library/hs600312(VS.71).aspx) which is tested against each file name.
+If the file filter is not a null string, it is interpreted as a list of one or more [regular expressions](http://msdn.microsoft.com/en-us/library/hs600312(VS.71).aspx) which is tested against each file name.
 
-For example, a fileFilter value of 'txt' would match with 'Test.txt' but would also match with 'SometxtFile.doc'. To match with '.txt' you would need to add a a dot, but even then a filter of ".txt" would be interpreted as **&#91;any-character&#93;txt**. You need to add an  [escape character](http://msdn.microsoft.com/en-us/library/az24scfc.aspx#character_escapes) "\" before the dot to specify it as a literal match. However, in my tests doing a single \ didn't seem to work, I needed to add a second \.
+For example, a fileFilter value of 'txt' would match with 'Test.txt' but would also match with 'SometxtFile.doc'. To match with '.txt' you would need to add a a dot, but even then a filter of ".txt" would be interpreted as **&#91;any-character&#93;txt**. You need to add an  [escape character](http://msdn.microsoft.com/en-us/library/az24scfc.aspx#character_escapes) "\" before the dot to specify it as a literal match. Note that if your literal string does not have an @ sign in front of it, you will need to use two consecutive \. For example "\\.txt" or @"\.txt" are the same (and "\.txt" will not compile). 
 
 Note that "\.txt" would still match a file such as "file.txtold" or "file.txt.old", so you can append the $ specifier which matches with the end of the string: e.g "\.txt$" to ensure you only match files with the last extension as .txt
 
      FastZip fastZip = new FastZip();
     
      bool recurse = true;  // Include all files by recursing through the directory structure
-     string filter = @"\\.txt$"; // Only files ending in ".txt"
+     string filter = @"\.txt$"; // Only files ending in ".txt"
      fastZip.CreateZip("fileName.zip", @"C:\SourceDirectory", recurse, filter);
+
+
+The file filter and folder filter are actually lists.  
+
+Multiple regular expressions are separated with a semicolon (";"). Each one can be an inclusion or exclusion. Exclusions start with a minus sign ("-").  
+ Inclusions may start with an optional plus sign ("+"). Some examples :
+
+     string fileFilter = @"\.txt$;\.log$;-NotThisFile"; // Only files ending in ".txt" or ".log" ... except for any matching "NotThisFile"
+    
+     string fileFilter = @"\.txt$;-NotThisFile;-Today"; // Only files ending in ".txt" ... except for any matching "NotThisFile" or "Today"
+
+
+Matching is not case-sensitive.
+
+Each item in your filter is matched against the entire filename including full path. Do not start an entry with a caret ("^") unless matching the full path string. To match a complete filename (within a folder), use a folder separator (a backslash). Because the backslash is also the escape character it must be entered twice. 
+
+     string fileFilter = @"\\LogFile.txt$"; // Matches a file called LogFile.txt but not SomeOtherLogFile.txt
+    
+     string fileFilter = "\\\\LogFile.txt$"; // Same as above but without the @ sign
+
 
 
 # Create a zip with FastZip using progress events
