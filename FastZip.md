@@ -39,7 +39,7 @@ Multiple regular expressions are separated with a semicolon (";"). Each one can 
 
 Matching is not case-sensitive.
 
-Each item in your filter is matched against the entire filename including full path. Do not start an entry with a caret ("^") unless matching the full path string. To match a complete filename (within a folder), use a folder separator (a backslash). Because the backslash is also the escape character it must be entered twice. 
+Each item in your filter is matched against the entire filename including drive and full folder path. Do not start an entry with a caret ("^") unless matching the full path string. To match a complete filename (within a folder), use a folder separator (a backslash). Because the backslash is also the escape character it must be entered twice. 
 
      string fileFilter = @"\\LogFile.txt$"; // Matches a file called LogFile.txt but not SomeOtherLogFile.txt
     
