@@ -30,7 +30,7 @@ While this example is purely disk files, the next following example shows how to
     
     	zipStream.SetLevel(3); //0-9, 9 being the highest level of compression
     
-    	zipStream.Password = password;	// optional. Null is the same as not setting.
+    	zipStream.Password = password;	// optional. Null is the same as not setting. Required if using AES.
     
     	// This setting will strip the leading part of the folder path in the entries, to
     	// make the entries relative to the starting folder.
@@ -59,6 +59,7 @@ While this example is purely disk files, the next following example shows how to
     		newEntry.DateTime = fi.LastWriteTime; // Note the zip format stores 2 second granularity
     
     		// Specifying the AESKeySize triggers AES encryption. Allowable values are 0 (off), 128 or 256.
+                    // A password on the ZipOutputStream is required if using AES.
     		//   newEntry.AESKeySize = 256;
     
     		// To permit the zip to be unpacked by built-in extractor in WinXP and Server2003, WinZip 8, Java, and other older code,
