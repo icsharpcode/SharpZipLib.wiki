@@ -210,6 +210,9 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
     				tarIn.CopyEntryContents(outStr);
     			}
     			outStr.Close();
+    			// Set the modification date/time. This approach seems to solve timezone issues.
+    			DateTime myDt = DateTime.SpecifyKind(tarEntry.ModTime, DateTimeKind.Utc);
+    			File.SetLastWriteTime(outName, myDt);
     		}
     		tarIn.Close();
     	}
