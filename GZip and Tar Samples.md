@@ -166,9 +166,10 @@ A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip
 
 By contrast with the sample above, this sample traverses through the tar, one entry at a time, extracting
 the contents to the nominated folder and allowing for skipping or renaming of individual entries.
-Updated: Also handles Ascii translate, and fixes problem if TAR entry filename begins with a "\".
+Updated: Also handles Ascii translate, and fixes problem if TAR entry filename begins with a "\". Now sets the file date/time.
 
     
+    C#
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
@@ -220,50 +221,34 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
     
     private void CopyWithAsciiTranslate(TarInputStream tarIn, Stream outStream) {
     	byte[ ] buffer = new byte[4096];
-    	bool asciiKnown = false;
     	bool isAscii = true;
     	bool cr = false;
     
-    	while (true) {
-    		int numRead = tarIn.Read(buffer, 0, buffer.Length);
-    		if (numRead <= 0) {
+    	int numRead = tarIn.Read(buffer, 0, buffer.Length);
+    	int maxCheck = Math.Min(200, numRead);
+    	for (int i = 0; i < maxCheck; i++) {
+    		byte b = buffer[i];
+    		if (b < 8 || (b > 13 && b < 32) || b == 255) {
+    			isAscii = false;
     			break;
     		}
-    		if (!asciiKnown) {
-    			int maxCheck = Math.Min(200, numRead);
-    			for (int i = 0; i < maxCheck; i++) {
-    				byte b = buffer[i];
-    				if (b < 8 || (b > 13 && b < 32) || b == 255) {
-    					isAscii = false;
-    					asciiKnown = true;
-    					break;
-    				}
-    			}
-    		}
+    	}
+    	while (numRead > 0) {
     		if (isAscii) {
     			// Convert LF without CR to CRLF. Handle CRLF split over buffers.
     			for (int i = 0; i < numRead; i++) {
     				byte b = buffer[i];	// assuming plain Ascii and not UTF-16
-    				switch (b) {
-    					case 13:	// CR
-    						cr = true;
-    						break;
-    					case 10:	// LF
-    						if (!cr)
-    							outStream.WriteByte(13);
-    						else
-    							cr = false;
-    						break;
-    					default:
-    						cr = false;
-    						break;
-    				}
+    				if (b == 10 && !cr)		// LF without CR
+    					outStream.WriteByte(13);
+    				cr = (b == 13);
+    
     				outStream.WriteByte(b);
     			}
     		}
     		else {
     			outStream.Write(buffer, 0, numRead);
     		}
+    		numRead = tarIn.Read(buffer, 0, buffer.Length);
     	}
     }
 
@@ -303,12 +288,53 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
     			Directory.CreateDirectory(directoryName)
     
     			Dim outStr As New FileStream(outName, FileMode.Create)
-    			tarIn.CopyEntryContents(outStr)
+    			If asciiTranslate Then
+    				CopyWithAsciiTranslate(tarIn, outStr)
+    			Else
+    				tarIn.CopyEntryContents(outStr)
+    			End If
     			outStr.Close()
+    			' Set the modification date/time. This approach seems to solve timezone issues.
+    			Dim myDt As DateTime = DateTime.SpecifyKind(tarEntry.ModTime, DateTimeKind.Utc)
+    			File.SetLastWriteTime(outName, myDt)
     		End While
     		tarIn.Close()
     	End Using
     End Sub
+    
+    Private Sub CopyWithAsciiTranslate(tarIn As TarInputStream, outStream As Stream)
+    	Dim buffer As Byte() = New Byte(4095) {}
+    	Dim isAscii As Boolean = True
+    	Dim cr As Boolean = False
+    
+    	Dim numRead As Integer = tarIn.Read(buffer, 0, buffer.Length)
+    	Dim maxCheck As Integer = Math.Min(200, numRead)
+    	For i As Integer = 0 To maxCheck - 1
+    		Dim b As Byte = buffer(i)
+    		If b < 8 OrElse (b > 13 AndAlso b < 32) OrElse b = 255 Then
+    			isAscii = False
+    			Exit For
+    		End If
+    	Next
+    	While numRead > 0
+    		If isAscii Then
+    			' Convert LF without CR to CRLF. Handle CRLF split over buffers.
+    			For i As Integer = 0 To numRead - 1
+    				Dim b As Byte = buffer(i)	' assuming plain Ascii and not UTF-16
+    				If b = 10 AndAlso Not cr Then	' LF without CR
+    					outStream.WriteByte(13)
+    				End If
+    				cr = (b = 13)
+    
+    				outStream.WriteByte(b)
+    			Next
+    		Else
+    			outStream.Write(buffer, 0, numRead)
+    		End If
+    		numRead = tarIn.Read(buffer, 0, buffer.Length)
+    	End While
+    End Sub
+    
 
 
 
