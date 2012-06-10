@@ -234,4 +234,7 @@ You can set events which will fire on each file. This gives you the opportunity 
     End Sub
     
 
+
 [[SharpZipLib - Main Page|Home]]
+
+[[Back to Code Reference main page|Code Reference]]
