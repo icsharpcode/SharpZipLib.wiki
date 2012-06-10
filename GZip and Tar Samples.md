@@ -69,9 +69,9 @@ Straightforward example showing how to extract the contents of a gzip.
 
 
 
-#  Simple full extract from a Tar
+#  Simple full extract from a Tar archive
 
-A Unix Tar is essentially a simple concatenation of multiple files.
+A Tar file or archive is essentially a simple concatenation of multiple files.
 If you only need to extract all the contents of the tar to a folder path with no conditionals or name transformations,
 this easy example may be all you need.
 
