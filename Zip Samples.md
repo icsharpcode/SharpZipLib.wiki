@@ -707,4 +707,125 @@ However it currently cannot decode AES encrypted zips.
     End Sub
 
 
+
+# Download and Unpack a zip from an FTP or HTTP server
+
+This example extends upon the previous, to provide for a recoverable FTP download and extract.
+First draft.
+    
+    C#
+    public class FtpSample {
+    
+    	public static void TestZipDownload() {
+    		Stream ftpStream = new FtpDownloadStream("ftp://www.contoso.com/test.htm", "anonymous", "janeDoe@contoso.com");
+    
+    		UnzipFromStream(ftpStream, @"c:\temp\out");
+    	}
+    
+    	// Standard unpack from stream. (Maybe remove from here and reference previous example?)
+    	public static void UnzipFromStream(Stream streamIn, string outFolder) {
+    
+    		ZipInputStream zipi = new ZipInputStream(streamIn);
+    		ZipEntry zipEntry = zipi.GetNextEntry();
+    		while (zipEntry != null) {
+    			String entryFileName = zipEntry.Name;
+    
+    			byte[ ] buffer = new byte[4096];
+    
+    			// Manipulate the output filename here as desired.
+    			String fullZipToPath = Path.Combine(outFolder, entryFileName);
+    			string directoryName = Path.GetDirectoryName(fullZipToPath);
+    			if (directoryName.Length > 0)
+    				Directory.CreateDirectory(directoryName);
+    
+    			using (FileStream streamWriter = File.Create(fullZipToPath)) {
+    				StreamUtils.Copy(zipi, streamWriter, buffer);
+    			}
+    			zipEntry = zipi.GetNextEntry();
+    		}
+    		zipi.Close();
+    	}
+    }
+    
+    // Stream that implements FTP download as a stream
+    //
+    public class FtpDownloadStream : Stream {
+    	private string _serverUri;
+    	private string _userName;
+    	private string _password;
+    
+    	FtpWebRequest _request;
+    	Stream _responseStream;
+    
+    	public FtpDownloadStream(string serverUri, string userName, string password) {
+    		_serverUri = serverUri;
+    		_userName = userName;
+    		_password = password;
+    	}
+    
+    	private void StartFtpDownload() {
+    		// Get the object used to communicate with the server.
+    		_request = (FtpWebRequest)WebRequest.Create(_serverUri);
+    		_request.Method = WebRequestMethods.Ftp.DownloadFile;
+    		_request.Credentials = new NetworkCredential(_userName, _password);
+    
+    		FtpWebResponse response = (FtpWebResponse)_request.GetResponse();
+    
+    		_responseStream = response.GetResponseStream();
+    	}
+    
+    	public override int Read(byte[] buffer, int offset, int count) {
+    
+    		if (_responseStream == null) {
+    			StartFtpDownload();
+    		}
+    		return _responseStream.Read(buffer, offset, count);
+    	}
+    
+    // Need some code to handle Close and free resources!
+    
+    	// Implement the Stream methods
+    	public override void Flush() {
+    		throw new NotImplementedException();
+    	}
+    	public override long Seek(long offset, SeekOrigin origin) {
+    		throw new NotImplementedException();
+    	}
+    	public override void SetLength(long value) {
+    		throw new NotImplementedException();
+    	}
+    	public override void Write(byte[] buffer, int offset, int count) {
+    		throw new NotImplementedException();
+    	}
+    	public override bool CanRead {
+    		get {
+    			return true;
+    		}
+    	}
+    	public override bool CanSeek {
+    		get {
+    			return false;
+    		}
+    	}
+    	public override bool CanWrite {
+    		get {
+    			return false;
+    		}
+    	}
+    	public override long Length {
+    		get {
+    			throw new NotImplementedException();
+    		}
+    	}
+    	public override long Position {
+    		get {
+    			throw new NotImplementedException();
+    		}
+    		set {
+    			throw new NotImplementedException();
+    		}
+    	}
+    }
+
+
 [[Back to Code Reference main page|Code Reference]]
