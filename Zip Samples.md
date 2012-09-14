@@ -638,9 +638,9 @@ However it currently cannot decode AES encrypted zips.
     	WebClient webClient = new WebClient();
     	Stream data = webClient.OpenRead("http://www.example.com/test.zip");
     	// This stream cannot be opened with the ZipFile class because CanSeek is false.
-    	GetViaZipInput(data, @"c:\temp");
+    	UnzipFromStream(data, @"c:\temp");
     
-    public void GetViaZipInput(Stream zipStream, string outFolder) {
+    public void UnzipFromStream(Stream zipStream, string outFolder) {
     
     	ZipInputStream zipInputStream = new ZipInputStream(zipStream);
     	ZipEntry zipEntry = zipInputStream.GetNextEntry();
@@ -675,9 +675,9 @@ However it currently cannot decode AES encrypted zips.
     	Dim webClient As new WebClient()
     	Dim data As Stream = webClient.OpenRead("http://www.example.com/test.zip")
     	' This stream cannot be opened with the ZipFile class because CanSeek is false.
-    	GetViaZipInput(data, "c:\temp")
+    	UnzipFromStream(data, "c:\temp")
     
-    Public Sub GetViaZipInput(zipStream As Stream, outFolder As String)
+    Public Sub UnzipFromStream(zipStream As Stream, outFolder As String)
     
     	Dim zipInputStream As New ZipInputStream(zipStream)
     	Dim zipEntry As ZipEntry = zipInputStream.GetNextEntry()
@@ -711,51 +711,38 @@ However it currently cannot decode AES encrypted zips.
 # Download and Unpack a zip from an FTP or HTTP server
 
 This example extends upon the previous, to provide for a recoverable FTP download and extract.
-First draft.
+Second draft.
     
     C#
     public class FtpSample {
     
     	public static void TestZipDownload() {
+    
+    		// Create the FTP stream that takes care of restarting in event of failure.
+    		// This will hide any temporary problems from ZipInputStream
+    		//
     		Stream ftpStream = new FtpDownloadStream("ftp://www.contoso.com/test.htm", "anonymous", "janeDoe@contoso.com");
     
     		UnzipFromStream(ftpStream, @"c:\temp\out");
+    		ftpStream.Close();
     	}
     
-    	// Standard unpack from stream. (Maybe remove from here and reference previous example?)
-    	public static void UnzipFromStream(Stream streamIn, string outFolder) {
+    	// Insert the "UnzipFromStream" code from the sample, above.
     
-    		ZipInputStream zipi = new ZipInputStream(streamIn);
-    		ZipEntry zipEntry = zipi.GetNextEntry();
-    		while (zipEntry != null) {
-    			String entryFileName = zipEntry.Name;
-    
-    			byte[ ] buffer = new byte[4096];
-    
-    			// Manipulate the output filename here as desired.
-    			String fullZipToPath = Path.Combine(outFolder, entryFileName);
-    			string directoryName = Path.GetDirectoryName(fullZipToPath);
-    			if (directoryName.Length > 0)
-    				Directory.CreateDirectory(directoryName);
-    
-    			using (FileStream streamWriter = File.Create(fullZipToPath)) {
-    				StreamUtils.Copy(zipi, streamWriter, buffer);
-    			}
-    			zipEntry = zipi.GetNextEntry();
-    		}
-    		zipi.Close();
-    	}
     }
     
-    // Stream that implements FTP download as a stream
-    //
+    // Implements a restartable Ftp Download and exposes the result as an uninterrupted stream.
     public class FtpDownloadStream : Stream {
     	private string _serverUri;
     	private string _userName;
     	private string _password;
     
-    	FtpWebRequest _request;
-    	Stream _responseStream;
+    	private FtpWebRequest _request;
+    	private FtpWebResponse _response;
+    	private Stream _responseStream;
+    	private int _totalDone;
+    
+    	public Exception CaughtException;
     
     	public FtpDownloadStream(string serverUri, string userName, string password) {
     		_serverUri = serverUri;
@@ -764,29 +751,60 @@ First draft.
     	}
     
     	private void StartFtpDownload() {
-    		// Get the object used to communicate with the server.
+    		// This can be replaced with the Http equivalents
     		_request = (FtpWebRequest)WebRequest.Create(_serverUri);
     		_request.Method = WebRequestMethods.Ftp.DownloadFile;
     		_request.Credentials = new NetworkCredential(_userName, _password);
+    		_request.ContentOffset = _totalDone;		// for resume on failure
     
-    		FtpWebResponse response = (FtpWebResponse)_request.GetResponse();
-    
-    		_responseStream = response.GetResponseStream();
+    		_response = (FtpWebResponse)_request.GetResponse();
+    		_responseStream = _response.GetResponseStream();
+    		//if (_responseStream != null)
+    		//	_responseStream.ReadTimeout = 10000;	// Set timeout to 10 seconds for testing.
     	}
     
     	public override int Read(byte[] buffer, int offset, int count) {
+    		//
+    		int attempts = 0;
+    		while (attempts++ < 5) {	// Adjust the maximum attempts according to your needs
+    			if (_responseStream == null) {
+    				StartFtpDownload();
+    			}
+    			try {
+    				// This will throw a timeout exception if the connection is interrupted.
+    				// Will throw null exception if failed to open (start); this will also retry.
+    				int done = _responseStream.Read(buffer, offset, count);
     
-    		if (_responseStream == null) {
-    			StartFtpDownload();
+    				_totalDone += done;
+    				return done;
+    			}
+    			catch (Exception ex) {
+    				CaughtException = ex;
+    				// Close ftp resources if possible. Set instances to null to force restart. 
+    				Close();
+    			}
     		}
-    		return _responseStream.Read(buffer, offset, count);
+    		return 0;
     	}
     
-    // Need some code to handle Close and free resources!
+    	public override void Close() {
+    		if (_responseStream != null) {
+    			try {
+    				_responseStream.Close();
+    				_response.Close();
+    			}
+    			catch {
+    				// No action required
+    			}
+    		}
+    		_responseStream = null;
+    		_response = null;
+    		_request = null;
+    	}
     
     	// Implement the Stream methods
     	public override void Flush() {
-    		throw new NotImplementedException();
+    		throw new NotImplementedException(); 
     	}
     	public override long Seek(long offset, SeekOrigin origin) {
     		throw new NotImplementedException();
@@ -798,32 +816,20 @@ First draft.
     		throw new NotImplementedException();
     	}
     	public override bool CanRead {
-    		get {
-    			return true;
-    		}
+    		get { return true; }
     	}
     	public override bool CanSeek {
-    		get {
-    			return false;
-    		}
+    		get { return false; }
     	}
     	public override bool CanWrite {
-    		get {
-    			return false;
-    		}
+    		get { return false; }
     	}
     	public override long Length {
-    		get {
-    			throw new NotImplementedException();
-    		}
+    		get { throw new NotImplementedException(); }
     	}
     	public override long Position {
-    		get {
-    			throw new NotImplementedException();
-    		}
-    		set {
-    			throw new NotImplementedException();
-    		}
+    		get { throw new NotImplementedException(); }
+    		set { throw new NotImplementedException(); }
     	}
     }
 
