@@ -3,6 +3,14 @@
 GZip and Tar files are commonly encountered together.
 These samples cover handling them both individually and combined.
 
+Table of Contents
+
+[Simple full extract from a Tar archive](#anchorTar)  
+[Simple full extract from a TGZ or .Tar.GZip archive](#anchorTGZ)  
+[Extract from a Tar with full control](#extractFull)  
+[Create a TGZ (.tar.gz)](#createTGZ)  
+[Create a TAR or TGZ with control over filenames and data source](#createFull)  
+[Updating files within a .tgz](#anchorUpdate)
 
 # Extract the file within a GZip
 
@@ -68,7 +76,7 @@ VB
 
 
 
-#  Simple full extract from a Tar archive
+# <a id="anchorTar"></a>  Simple full extract from a Tar archive
 
 A Tar file or archive is essentially a simple concatenation of multiple files.
 If you only need to extract all the contents of the tar to a folder path with no conditionals or name transformations,
@@ -92,32 +100,32 @@ this easy example may be all you need.
 
 
     
-    VB
-    Imports System
-    Imports System.IO
-    Imports ICSharpCode.SharpZipLib.Tar
+VB
+```
+Imports System
+Imports System.IO
+Imports ICSharpCode.SharpZipLib.Tar
     
-    public void ExtractTar(String tarFileName, String destFolder) {
-    
-    	Stream inStream = File.OpenRead(tarFileName);
-    
-    	TarArchive tarArchive = TarArchive.CreateInputTarArchive(inStream);
-    	tarArchive.ExtractContents(destFolder);
-    	tarArchive.Close();
-    
-    	inStream.Close();
-    }
+Public Sub ExtractTar(tarFileName As String, destFolder As String)
+
+	Dim inStream As Stream = File.OpenRead(tarFileName)
+
+	Dim tarArchive As TarArchive = TarArchive.CreateInputTarArchive(inStream)
+	tarArchive.ExtractContents(destFolder)
+	tarArchive.Close()
+
+	inStream.Close()
+End Sub
+```
 
 
 
 
-
-#  Simple full extract from a TGZ (.tar.gz) 
+#  <a id="anchorTGZ"></a> Simple full extract from a TGZ (.tar.gz) 
 
 A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip). 
-
+This sample illustrates the automatic extraction capabilities of the library. The folder structure of the Tar archive is preserved, within the nominated target directory. 
     
-    C#
     using ICSharpCode.SharpZipLib.GZip;
     using ICSharpCode.SharpZipLib.Tar;
     
@@ -136,9 +144,8 @@ A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip
     	inStream.Close();
     }
 
+VB
 
-    
-    VB
     Imports ICSharpCode.SharpZipLib.GZip
     Imports ICSharpCode.SharpZipLib.Tar
     
@@ -160,15 +167,13 @@ A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip
 
 
 
-
-#  Extract from a Tar with full control
+# <a id="extractFull"></a> Extract from a Tar with full control
 
 By contrast with the sample above, this sample traverses through the tar, one entry at a time, extracting
 the contents to the nominated folder and allowing for skipping or renaming of individual entries.
 Updated: Also handles Ascii translate, and fixes problem if TAR entry filename begins with a "\". Now sets the file date/time.
 
-    
-    C#
+
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
@@ -251,9 +256,8 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
     	}
     }
 
+VB
 
-    
-    VB
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.Tar
@@ -339,7 +343,7 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
 
 
 
-# Create a TGZ (.tar.gz)
+# <a id="createTGZ"></a> Create a TGZ (.tar.gz)
 
 This shows how to create a tar archive and gzip that at the same time.
 This example recurses down a directory structure adding all the files.
@@ -396,9 +400,8 @@ For more advanced options giving control over filenames and data source, see the
     	}
     }
 
+VB
 
-    
-    VB
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.GZip
@@ -451,7 +454,7 @@ For more advanced options giving control over filenames and data source, see the
 
 
 
-# Create a TAR or TGZ with control over filenames and data source
+# <a id="createFull"></a> Create a TAR or TGZ with control over filenames and data source
 
 This shows how to create a TAR or TAR.GZ archive, using manual creation of entries and copying data to output. 
 This sample shows the processing of files in a directory, and recursing down the directory structure.
@@ -545,7 +548,7 @@ You can replace this with a Stream sourced in any other way - for example a Memo
 
 
 
-# Updating files within a .tgz (.tar.gzip)
+# <a id="anchorUpdate"></a> Updating files within a .tgz (.tar.gzip)
 
 The Unix .tgz or .tar.gz format is almost the equivalent of a Zip archive in Windows, but this combination does not allow directly adding or replacing files within the archive. This is because all the files are concatenated into a single file (tar) which is then compressed as a unit. 
 
