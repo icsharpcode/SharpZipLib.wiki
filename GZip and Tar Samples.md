@@ -6,10 +6,8 @@ These samples cover handling them both individually and combined.
 
 # Extract the file within a GZip
 
-Straightforward example showing how to extract the contents of a gzip.
+You create a new instance of GZipInputStream, passing in a stream (of any kind) containing the archive. You then read the contents of this stream until eof. This straightforward example shows how to extract the contents of a gzip file, and write the content to a disk file in the nominated directory. 
 
-    
-    C#
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Core;
@@ -20,7 +18,8 @@ Straightforward example showing how to extract the contents of a gzip.
     // without the extension.
     //
     public void ExtractGZipSample(string gzipFileName, string targetDir) {
-    
+
+    	// Use a 4K buffer. Any larger is a waste.    
     	byte[ ] dataBuffer = new byte[4096];
     
     	using (System.IO.Stream fs = new FileStream(gzipFileName, FileMode.Open, FileAccess.Read)) {
@@ -35,10 +34,9 @@ Straightforward example showing how to extract the contents of a gzip.
     		}
     	}
     }
-
-
     
-    VB
+VB
+
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.Core
@@ -50,7 +48,8 @@ Straightforward example showing how to extract the contents of a gzip.
     '
     Public Sub ExtractGZipSample(gzipFileName As String, targetDir As String)
     
-    	Dim dataBuffer As Byte() = New Byte(4095) {}
+        ' Use a 4K buffer. Any larger is a waste.  
+        Dim dataBuffer As Byte() = New Byte(4095) {}
     
     	Using fs As System.IO.Stream = New FileStream(gzipFileName, FileMode.Open, FileAccess.Read)
     		Using gzipStream As New GZipInputStream(fs)
