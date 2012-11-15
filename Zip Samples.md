@@ -3,8 +3,17 @@
 These samples try to cover the range of situations you will encounter.
 You may need to combine parts of each sample for your application.
 
+Table of Contents on this page
 
-# Create a Zip with full control over contents
+[Create a Zip with full control over contents](#anchorCreate)  
+[Create a Zip from/to a memory stream or byte array](#anchorMemory)
+[Create a Zip as a browser download attachment in IIS](#anchorCreateIIS)
+[Unpack a Zip with full control over the operation](#anchorUnpackFull)
+[Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#anchorRepack)
+[Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#anchorUnpackZIS)
+[Download and Unpack a zip from an FTP or HTTP server](#anchorUnpackFTP)
+
+# <a id="#anchorCreate"></a> Create a Zip with full control over contents
 
 This sample illustrates many aspects:
 * multiple entries
@@ -158,7 +167,7 @@ While this example is purely disk files, the next following example shows how to
 
 
 
-#  Create a Zip from/to a memory stream or byte array
+# <a id="anchorMemory"></a> Create a Zip from/to a memory stream or byte array
 
 This sample concentrates on the differences for memorystream output, the most important of which is setting IsStreamOwner = false so that the Close (which is needed to finish up the output) does not close the underlying memorystream.
 For multiple entries, passwords, etc, see the code sample above.
@@ -236,8 +245,7 @@ For multiple entries, passwords, etc, see the code sample above.
     	Dim len As Long = outputMemStream.Length
     End Function
 
-
-#  Create a Zip as a browser download attachment in IIS
+# <a id="anchorCreateIIS"></a> Create a Zip as a browser download attachment in IIS
 
 This sample creates a zip as a browser download.
 
@@ -359,7 +367,7 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
 
 
 
-# Unpack a Zip with full control over the operation
+# <a id="anchorUnpackFull"></a> Unpack a Zip with full control over the operation
 
 This sample illustrates many aspects:
 * skipping directory entries
@@ -466,8 +474,8 @@ While this example is purely disk files, scroll down where other inputs and outp
 
 
 
-
-# Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
+	
+# <a id="anchorRepack"></a> Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
 
 This sample illustrates two major aspects:
 * how to extract files from embedded zips (a zip within a zip).
@@ -625,8 +633,7 @@ This example includes disk vs memorystream.
 
 
 
-
-# Unpack a zip using ZipInputStream (eg for Unseekable input streams)
+# <a id="anchorUnpackZIS"></a> Unpack a zip using ZipInputStream (eg for Unseekable input streams)
 
 The ZipInputStream has one major advantage over using ZipFile to read a zip:
 it can read from an unseekable input stream - such as a WebClient download.
@@ -707,8 +714,8 @@ However it currently cannot decode AES encrypted zips.
     End Sub
 
 
-
-# Download and Unpack a zip from an FTP or HTTP server
+	
+# <a id="anchorUnpackFTP"></a> Download and Unpack a zip from an FTP or HTTP server
 
 This example extends upon the previous, to provide for a recoverable FTP download and extract.
 Second draft.
