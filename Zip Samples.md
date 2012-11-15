@@ -6,12 +6,12 @@ You may need to combine parts of each sample for your application.
 Table of Contents on this page
 
 [Create a Zip with full control over contents](#anchorCreate)  
-[Create a Zip from/to a memory stream or byte array](#anchorMemory)
-[Create a Zip as a browser download attachment in IIS](#anchorCreateIIS)
-[Unpack a Zip with full control over the operation](#anchorUnpackFull)
-[Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#anchorRepack)
-[Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#anchorUnpackZIS)
-[Download and Unpack a zip from an FTP or HTTP server](#anchorUnpackFTP)
+[Create a Zip from/to a memory stream or byte array](#anchorMemory)  
+[Create a Zip as a browser download attachment in IIS](#anchorCreateIIS)  
+[Unpack a Zip with full control over the operation](#anchorUnpackFull)  
+[Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#anchorRepack)  
+[Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#anchorUnpackZIS)  
+[Download and Unpack a zip from an FTP or HTTP server](#anchorUnpackFTP)  
 
 # <a id="#anchorCreate"></a> Create a Zip with full control over contents
 
