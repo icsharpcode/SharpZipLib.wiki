@@ -3,8 +3,9 @@
 GZip and Tar files are commonly encountered together.
 These samples cover handling them both individually and combined.
 
-Table of Contents
+Table of Contents on this page
 
+[Extract the file within a GZip](#anchorExtract)  
 [Simple full extract from a Tar archive](#anchorTar)  
 [Simple full extract from a TGZ or .Tar.GZip archive](#anchorTGZ)  
 [Extract from a Tar with full control](#extractFull)  
@@ -12,7 +13,7 @@ Table of Contents
 [Create a TAR or TGZ with control over filenames and data source](#createFull)  
 [Updating files within a .tgz](#anchorUpdate)
 
-# Extract the file within a GZip
+# <a id="anchorExtract"></a> Extract the file within a GZip
 
 You create a new instance of GZipInputStream, passing in a stream (of any kind) containing the archive. You then read the contents of this stream until eof. This straightforward example shows how to extract the contents of a gzip file, and write the content to a disk file in the nominated directory. 
 
