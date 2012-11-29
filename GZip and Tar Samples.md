@@ -1,3 +1,5 @@
+[[(Back to Code Reference main page)|Code Reference]]
+
 **How to use SharpZipLib to work with GZip and Tar files**
 
 GZip and Tar files are commonly encountered together.
