@@ -1,3 +1,5 @@
+[[(Back to Code Reference main page)|Code Reference]]
+
 This page shows how to create and extract zip files using the FastZip class.
 
 
@@ -14,11 +16,11 @@ This page shows how to create and extract zip files using the FastZip class.
 
 ## &nbsp;Using the fileFilter parameter 
 
-If the file filter is not a null string, it is interpreted as a list of one or more [regular expressions](http://msdn.microsoft.com/en-us/library/hs600312(VS.71).aspx) which is tested against each file name.
+If the file filter is not a null string, it is interpreted as a list of one or more [regular expressions](http://tinyurl.com/NetRegExpV2) which is tested against each file name.
 
-For example, a fileFilter value of 'txt' would match with 'Test.txt' but would also match with 'SometxtFile.doc'. To match with '.txt' you would need to add a a dot, but even then a filter of ".txt" would be interpreted as **&#91;any-character&#93;txt**. You need to add an  [escape character](http://msdn.microsoft.com/en-us/library/az24scfc.aspx#character_escapes) "\" before the dot to specify it as a literal match. Note that if your literal string does not have an @ sign in front of it, you will need to use two consecutive \. For example "\\.txt" or @"\.txt" are the same (and "\.txt" will not compile). 
+For example, a fileFilter value of 'txt' would match with 'Test.txt' but would also match with 'SometxtFile.doc'. To match with '.txt' you would need to add a a dot, but even then a filter of ".txt" would be interpreted as **&#91;any-character&#93;txt**. You need to add an  [escape character](http://msdn.microsoft.com/en-us/library/az24scfc.aspx#character_escapes) "\" before the dot to specify it as a literal match. Note that if your literal string does not have an @ sign in front of it, you will need to use two consecutive \\. For example "\\\\.txt" or @"\\.txt" are the same (and "\\.txt" will not compile). 
 
-Note that "\.txt" would still match a file such as "file.txtold" or "file.txt.old", so you can append the $ specifier which matches with the end of the string: e.g "\.txt$" to ensure you only match files with the last extension as .txt
+Note that "\\.txt" would still match a file such as "file.txtold" or "file.txt.old", so you can append the $ specifier which matches with the end of the string: e.g "\\.txt$" to ensure you only match files with the last extension as .txt
 
      FastZip fastZip = new FastZip();
     
@@ -102,7 +104,6 @@ You can set events which will fire on each file. This gives you the opportunity 
 #  How to extract a Zip File using FastZip
 
     
-    C#
     using System;
     using ICSharpCode.SharpZipLib.Zip;
     
@@ -114,10 +115,9 @@ You can set events which will fire on each file. This gives you the opportunity 
     	// Will always overwrite if target filenames already exist
     	fastZip.ExtractZip(zipFileName, targetDir, fileFilter);
     }
-
-
     
-    VB
+VB
+
     Imports ICSharpCode.SharpZipLib.Zip
     
     Public Sub TestFastZipUnpack(ByVal zipFileName As String, ByVal targetDir As String)
@@ -132,7 +132,6 @@ You can set events which will fire on each file. This gives you the opportunity 
 #  How to extract a Zip File using FastZip with Name Filter and Confirm Overwrite
 
     
-    C#
     using System;
     using System.Windows.Forms;
     using ICSharpCode.SharpZipLib.Core;
@@ -181,10 +180,9 @@ You can set events which will fire on each file. This gives you the opportunity 
     		args.ContinueRunning = false;
     	}
     }
-
-
     
-    VB
+VB
+
     Imports ICSharpCode.SharpZipLib.Zip
     Imports ICSharpCode.SharpZipLib.Core
     Imports System.Windows.Forms
