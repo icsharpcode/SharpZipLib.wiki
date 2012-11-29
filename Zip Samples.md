@@ -1,3 +1,5 @@
+[[(Back to Code Reference main page)|Code Reference]]
+
 **How to use SharpZipLib to work with Zip files**
 
 These samples try to cover the range of situations you will encounter.
@@ -11,7 +13,7 @@ Table of Contents on this page
 [Unpack a Zip with full control over the operation](#anchorUnpackFull)  
 [Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#anchorRepack)  
 [Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#anchorUnpackZIS)  
-[Download and Unpack a zip from an FTP or HTTP server](#anchorUnpackFTP)  
+[Download and Unpack a zip from an FTP server with recovery](#anchorUnpackFTP)  
 
 # <a id="#anchorCreate"></a> Create a Zip with full control over contents
 
@@ -715,7 +717,7 @@ However it currently cannot decode AES encrypted zips.
 
 
 	
-# <a id="anchorUnpackFTP"></a> Download and Unpack a zip from an FTP or HTTP server
+# <a id="anchorUnpackFTP"></a> Download and Unpack a zip from an FTP server with recovery
 
 This example extends upon the previous, to provide for a recoverable FTP download and extract.
 Second draft.
