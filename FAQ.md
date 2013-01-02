@@ -21,12 +21,12 @@ Yes you can, there is an exception in the licensing terms that allows linking #Z
 
 Use a memory stream when creating the Zip stream!
 
-`{{
+```
    MemoryStream outputMemStream = new MemoryStream(); 
    using (ZipOutputStream zipOutput = new ZipOutputStream(outputMemStream)) {
    // Use zipOutput stream as normal
    ...
-`}}
+```
 
 You can get the resulting data with memory stream methods ToArray or GetBuffer.
 
@@ -49,8 +49,10 @@ One reason explorer can block access which has nothing to do with the contents o
 The Attachment Manager that is included in Microsoft Windows XP Service Pack 2 (SP2) can block files that are deemed unsafe.
 
 You can open a blocked file from a known source if you want to. To open a blocked file, follow these steps:
-*1.	Right-click the blocked file, and then click Properties.
-*2.	In the General tab, click Unblock.
+
+1. Right-click the blocked file, and then click Properties.
+
+2. In the General tab, click Unblock.
 
 
 You can read about the attachment manager in this [Microsoft knowledge base article](http://support.microsoft.com/kb/883260).
@@ -62,24 +64,20 @@ Some people have reported problems with network drives so try shifting the file 
 
 Remove the path portion of the filename used to create a ZipEntry before it is added to a ZipOutputStream
 
-`{{ZipEntry entry = new ZipEntry(Path.GetFileName(fullPath));`}}
+`ZipEntry entry = new ZipEntry(Path.GetFileName(fullPath));`
 
 **My decompressed files are invalid whats wrong?**
 
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
 
-`{{
-   StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
-`}}
+`StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);`
 
 
 **How do I process a large file without using lots of memory?**
 
 Using code similar to that shown below will do the job.
 
-`{{
-   StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);
-`}}
+`StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);`
 
 
 **I get an exception Wrong Local Header Signature what is wrong?**
@@ -114,13 +112,13 @@ Yes, the library supports GNU extensions that allow long filenames. This happens
 
 Create an entry whose name has a trailing slash ('/') character and add it to the Zip file.
 
-`{{
+```
    using (ZipOutputStream zipStream = new ZipOutputStream(File.Create("demo.zip"))) {
       ZipEntry zipEntry = new ZipEntry("emptyFolder/");
       zipStream.PutNextEntry(zipEntry);
       ... 
    }
-`}}
+```
 
 
 **Can I do Zip64 with #Zip?**
@@ -131,15 +129,11 @@ Yes SharpZipLib handles Zip64 extensions. NOTE that XP's built in compression do
 The version of sharp zip found doesnt match the version your program was compiled against. The quick fix is to recompile with the latest version of the library. Alternatively you can alter the configuration for the application, see the microsoft help on how to do this.
 
 
-**I get a header checksum exception thrown when trying to inflate data.  Any tips?**{BR}
+**I get a header checksum exception thrown when trying to inflate data.  Any tips?**
 
-Rather than
+Rather than `new InflaterInputStream(stream);`
 
-`{{new InflaterInputStream(stream);`}}
-
-try
-
-`{{new InflaterInputStream(stream, new Inflater(true));`}}
+try `new InflaterInputStream(stream, new Inflater(true));`
 
 The first form does gzip the second does deflate.
 
