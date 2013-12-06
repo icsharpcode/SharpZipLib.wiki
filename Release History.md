@@ -1,5 +1,3 @@
-[SharpZipLib_MainPage|Back to SharpZipLib - Main Page]
-
 # Changes for v0.86.0.518 (released 2010/06/14)
 
 Breaking changes
