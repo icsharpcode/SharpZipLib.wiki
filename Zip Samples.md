@@ -275,8 +275,8 @@ For inputting from a memorystream instead of disk files, or passwording etc, see
     	//    Response.ContentType = "application/octet-stream"     has solved this. May be specific to Internet Explorer.
     
     	Response.AppendHeader("content-disposition", "attachment; filename=\"Download.zip\"");
-    	response.CacheControl = "Private";
-    	response.Cache.SetExpires(DateTime.Now.AddMinutes(3)); // or put a timestamp in the filename in the content-disposition
+    	Response.CacheControl = "Private";
+    	Response.Cache.SetExpires(DateTime.Now.AddMinutes(3)); // or put a timestamp in the filename in the content-disposition
     
     	byte[] buffer = new byte[4096];
     
