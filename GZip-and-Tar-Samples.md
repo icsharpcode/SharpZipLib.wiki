@@ -19,6 +19,7 @@ Table of Contents on this page
 
 You create a new instance of GZipInputStream, passing in a stream (of any kind) containing the archive. You then read the contents of this stream until eof. This straightforward example shows how to extract the contents of a gzip file, and write the content to a disk file in the nominated directory. 
 
+```csharp
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Core;
@@ -45,9 +46,10 @@ You create a new instance of GZipInputStream, passing in a stream (of any kind) 
     		}
     	}
     }
+```
     
 VB
-
+```vb.net
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.Core
@@ -74,7 +76,7 @@ VB
     		End Using
     	End Using
     End Sub
-
+```
 
 
 
@@ -85,7 +87,7 @@ A Tar file or archive is essentially a simple concatenation of multiple files.
 If you only need to extract all the contents of the tar to a folder path with no conditionals or name transformations,
 this easy example may be all you need.
 
-    
+```csharp  
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
@@ -100,11 +102,11 @@ this easy example may be all you need.
     
     	inStream.Close();
     }
-
+```
 
     
 VB
-```
+```vb.net
 Imports System
 Imports System.IO
 Imports ICSharpCode.SharpZipLib.Tar
@@ -128,7 +130,8 @@ End Sub
 
 A Unix TGZ provides concatenation of multiple files (tar) with compression (gzip). 
 This sample illustrates the automatic extraction capabilities of the library. The folder structure of the Tar archive is preserved, within the nominated target directory. 
-    
+   
+```csharp 
     using ICSharpCode.SharpZipLib.GZip;
     using ICSharpCode.SharpZipLib.Tar;
     
@@ -146,9 +149,10 @@ This sample illustrates the automatic extraction capabilities of the library. Th
     	gzipStream.Close();
     	inStream.Close();
     }
+```
 
 VB
-
+```vb.net
     Imports ICSharpCode.SharpZipLib.GZip
     Imports ICSharpCode.SharpZipLib.Tar
     
@@ -166,7 +170,7 @@ VB
     	gzipStream.Close()
     	inStream.Close()
     End Sub
-
+```
 
 
 
@@ -176,7 +180,7 @@ By contrast with the sample above, this sample traverses through the tar, one en
 the contents to the nominated folder and allowing for skipping or renaming of individual entries.
 Updated: Also handles Ascii translate, and fixes problem if TAR entry filename begins with a "\". Now sets the file date/time.
 
-
+```csharp
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
@@ -258,9 +262,10 @@ Updated: Also handles Ascii translate, and fixes problem if TAR entry filename b
     		numRead = tarIn.Read(buffer, 0, buffer.Length);
     	}
     }
+```
 
 VB
-
+```vb.net
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.Tar
@@ -340,7 +345,7 @@ VB
     		numRead = tarIn.Read(buffer, 0, buffer.Length)
     	End While
     End Sub
-    
+``` 
 
 
 
@@ -353,7 +358,7 @@ This example recurses down a directory structure adding all the files.
 
 For more advanced options giving control over filenames and data source, see the next example. 
 
-    
+```csharp
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.GZip;
@@ -402,9 +407,9 @@ For more advanced options giving control over filenames and data source, see the
     			AddDirectoryFilesToTar(tarArchive, directory, recurse);
     	}
     }
-
+```
 VB
-
+```vb.net
     Imports System
     Imports System.IO
     Imports ICSharpCode.SharpZipLib.GZip
@@ -454,7 +459,7 @@ VB
     		Next
     	End If
     End Sub
-
+```
 
 
 # <a id="createFull"></a> Create a TAR or TGZ with control over filenames and data source
@@ -468,7 +473,7 @@ Stream inputStream = File.OpenRead(filename)
 
 You can replace this with a Stream sourced in any other way - for example a MemoryStream (it does not have to be a File stream).
 
-    
+```csharp  
     using System;
     using System.IO;
     using ICSharpCode.SharpZipLib.Tar;
@@ -548,7 +553,7 @@ You can replace this with a Stream sourced in any other way - for example a Memo
     		CreateTarManually(tarOutputStream, directory);
     	}
     }
-
+```
 
 
 # <a id="anchorUpdate"></a> Updating files within a .tgz (.tar.gzip)
