@@ -70,14 +70,14 @@ Remove the path portion of the filename used to create a ZipEntry before it is a
 
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
 
-`StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);`
+`StreamUtils.Copy(sourceStream, destinationStream, new byte[2048]);`
 
 
 **How do I process a large file without using lots of memory?**
 
 Using code similar to that shown below will do the job.
 
-`StreamUtils.Copy(sourceStream, destinationStream, new byte&#0091;2048&#0093);`
+`StreamUtils.Copy(sourceStream, destinationStream, new byte[2048]);`
 
 
 **I get an exception Wrong Local Header Signature what is wrong?**
