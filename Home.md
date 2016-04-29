@@ -6,4 +6,3 @@ SharpZipLib (\#ziplib, formerly NZipLib) is a compression library that supports 
 * [[Roadmap]]
 * [[Release History]]
 * [[Useful Links|Links]]
-* [[Code Reference and Samples|Code Reference]]
