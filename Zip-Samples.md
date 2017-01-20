@@ -7,15 +7,15 @@ You may need to combine parts of each sample for your application.
 
 Table of Contents on this page
 
-[Create a Zip with full control over contents](#anchorCreate)  
-[Create a Zip from/to a memory stream or byte array](#anchorMemory)  
-[Create a Zip as a browser download attachment in IIS](#anchorCreateIIS)  
-[Unpack a Zip with full control over the operation](#anchorUnpackFull)  
-[Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#anchorRepack)  
-[Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#anchorUnpackZIS)  
-[Download and Unpack a zip from an FTP server with recovery](#anchorUnpackFTP)  
+[Create a Zip with full control over contents](#create-a-zip-with-full-control-over-contents)  
+[Create a Zip from/to a memory stream or byte array](#create-a-zip-fromto-a-memory-stream-or-byte-array)  
+[Create a Zip as a browser download attachment in IIS](#create-a-zip-as-a-browser-download-attachment-in-iis)  
+[Unpack a Zip with full control over the operation](#unpack-a-zip-with-full-control-over-the-operation)  
+[Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#unpack-a-zip---including-embedded-zips---and-re-pack-into-a-new-zip-or-memorystream)  
+[Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#unpack-a-zip-using-zipinputstream-eg-for-unseekable-input-streams)  
+[Download and Unpack a zip from an FTP server with recovery](#download-and-unpack-a-zip-from-an-ftp-server-with-recovery)  
 
-# <a id="#anchorCreate"></a> Create a Zip with full control over contents
+# Create a Zip with full control over contents
 
 This sample illustrates many aspects:
 * multiple entries
@@ -169,7 +169,7 @@ End Sub
 ```
 
 
-# <a id="anchorMemory"></a> Create a Zip from/to a memory stream or byte array
+# Create a Zip from/to a memory stream or byte array
 
 This sample concentrates on the differences for memorystream output, the most important of which is setting IsStreamOwner = false so that the Close (which is needed to finish up the output) does not close the underlying memorystream.
 For multiple entries, passwords, etc, see the code sample above.
@@ -248,7 +248,7 @@ Public Function CreateToMemoryStream(memStreamIn As MemoryStream, zipEntryName A
 End Function
 ```
 
-# <a id="anchorCreateIIS"></a> Create a Zip as a browser download attachment in IIS
+# Create a Zip as a browser download attachment in IIS
 
 This sample creates a zip as a browser download.
 
@@ -370,7 +370,7 @@ End Sub
 ```
 
 
-# <a id="anchorUnpackFull"></a> Unpack a Zip with full control over the operation
+# Unpack a Zip with full control over the operation
 
 This sample illustrates many aspects:
 * skipping directory entries
@@ -478,7 +478,7 @@ End Sub
 
 
 	
-# <a id="anchorRepack"></a> Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
+# Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream
 
 This sample illustrates two major aspects:
 * how to extract files from embedded zips (a zip within a zip).
@@ -636,7 +636,7 @@ End Sub
 
 
 
-# <a id="anchorUnpackZIS"></a> Unpack a zip using ZipInputStream (eg for Unseekable input streams)
+# Unpack a zip using ZipInputStream (eg for Unseekable input streams)
 
 The ZipInputStream has one major advantage over using ZipFile to read a zip:
 it can read from an unseekable input stream - such as a WebClient download.
@@ -718,7 +718,7 @@ End Sub
 ```
 
 
-# <a id="anchorUnpackFTP"></a> Download and Unpack a zip from an FTP server with recovery
+# Download and Unpack a zip from an FTP server with recovery
 
 This example extends upon the previous, to provide for a recoverable FTP download and extract.
 Second draft.
