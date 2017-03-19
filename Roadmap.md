@@ -1,7 +1,7 @@
 # Version 1.0
 
 ### Documentation
-- [ ] Re-license to MIT license
+- [x] Re-license to MIT license
 - [ ] Generate documentation on API
 - [ ] Update wiki & FAQ
 
