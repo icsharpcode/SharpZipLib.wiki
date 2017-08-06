@@ -669,9 +669,12 @@ public void UnzipFromStream(Stream zipStream, string outFolder) {
 			Directory.CreateDirectory(directoryName);
 
 		// Skip directory entry
-		string fileName = Path.GetFileName(outPath);
+		string fileName = Path.GetFileName(fullZipToPath);
 		if (fileName.Length == 0)
-			continue;
+                {
+                    zipEntry = zipInputStream.GetNextEntry();
+                    continue;
+                }
 
 		// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
 		// of the file, but does not waste memory.
