@@ -1,6 +1,6 @@
 # File Formats
 
-* [[InfoZips application note (Its old but has lots of extra information)|ftp://ftp.info-zip.org/pub/infozip/doc/appnote-iz-latest.zip]]
+* [InfoZips application note (Its old but has lots of extra information)](ftp://ftp.info-zip.org/pub/infozip/doc/appnote-iz-latest.zip)
 * [PKWares application note.](http://www.pkware.com/business_and_developers/developer/appnote/)
 * [ZLIB Compressed data format specification.](http://www.ietf.org/rfc/rfc1950.txt)
 * [Deflate compressed data format specification](http://www.ietf.org/rfc/rfc1951.txt)
