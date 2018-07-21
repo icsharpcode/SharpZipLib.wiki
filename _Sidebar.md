@@ -1,3 +1,6 @@
+**Information**
+* [[Release-1.0]]
+
 **Code Examples**
 * [[GZip and Tar Samples]]
 * [[Zip Samples]]
