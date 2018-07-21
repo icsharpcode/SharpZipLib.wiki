@@ -1,4 +1,15 @@
-## rc1
+## RC2
+
+### Changes
+ - ZipEntry.IsUnicodeText now defaults to true
+ - ZipConstants.DefaultCodePage is now called ZipStrings.CodePage (but backwards-compatible wrappers exists on ZipConstants)  
+For more information, see [[ZipStrings and Unicode]]
+
+### Fixes
+ - [#253 InflaterInputStream throws 'Invalid input data' when unpacking certain files using RC1](https://github.com/icsharpcode/SharpZipLib/issues/253)
+ - [#251 ZipConstants.DefaultCodePage is set as UTF-8, but the default for FileEntry.IsUnicodeText is still false](https://github.com/icsharpcode/SharpZipLib/issues/232)
+
+## RC1
 
 ### Changes
  - Supported frameworks are now NET45 and NETSTANDARD2
