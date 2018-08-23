@@ -13,6 +13,7 @@ For more detailed notes, see [Pre-release version notes](#pre-release-version-no
  - Encoding now works more predictably, defaulting to UTF-8 encoding and correctly specifying it as such.
    See [[ZipStrings and Unicode]].
  - `FastZip` now prevents traversal outside of the target directory when extracting unless this is explicitly allowed. See [Restrict path traversal on FastZip extraction](https://github.com/icsharpcode/SharpZipLib/pull/235)
+ - The `ICSharpCode.SharpZipLib.Checksums` namespace has been renamed `ICSharpCode.SharpZipLib.Checksum`.
 
 # Pre-release version notes
 ## RC2
