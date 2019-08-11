@@ -1,6 +1,6 @@
 ## Fixes:
  - ZipEntry name mismatch when attempting to delete a directory entry ([#295](https://github.com/icsharpcode/SharpZipLib/pull/295))
- - Revert ArraySegment simplification to speed up CRC32 calculation ([#391](https://github.com/icsharpcode/SharpZipLib/pull/391))
+ - Revert ArraySegment simplification to speed up CRC32 calculation ([#301](https://github.com/icsharpcode/SharpZipLib/pull/301))
  - Allow AES Zip to better handle reading partial stream data ([#308](https://github.com/icsharpcode/SharpZipLib/pull/308))
  - Always write Zip64 extra size fields when size is -1 (too big for non-Zip64) ([#314](https://github.com/icsharpcode/SharpZipLib/pull/314))
  - Throw exception when attempting to read a zero code length symbol ([#316](https://github.com/icsharpcode/SharpZipLib/pull/316))
