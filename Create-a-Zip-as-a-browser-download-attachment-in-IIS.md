@@ -38,7 +38,9 @@ private void DownloadZipToBrowser(List <string> zipFileList) {
     var buffer = new byte[4096];
 
     using(var zipOutputStream = new ZipOutputStream(Response.OutputStream)){
-        zipOutputStream.SetLevel(3); //0-9, 9 being the highest level of compression
+
+        // 0-9, 9 being the highest level of compression
+        zipOutputStream.SetLevel(3);
 
         foreach (string fileName in zipFileList) {
 
@@ -46,8 +48,8 @@ private void DownloadZipToBrowser(List <string> zipFileList) {
 
                 var entry = new ZipEntry(ZipEntry.CleanName(fileName));
                 entry.Size = fs.Length;
-                // Setting the Size provides WinXP built-in extractor compatibility,
-                // but if not available, you can instead set 
+                // Setting the Size provides WinXP built-in extractor 
+                // compatibility, but if not available, you can instead set 
                 //zipOutputStream.UseZip64 = UseZip64.Off
 
                 zipOutputStream.PutNextEntry(entry);
