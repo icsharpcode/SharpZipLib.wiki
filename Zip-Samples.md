@@ -10,118 +10,14 @@ Table of Contents on this page
 [[Create a Zip with full control over content]]  
 [[Create a Zip from/to a memory stream or byte array]]  
 [[Create a Zip as a browser download attachment in IIS]] 
-[Unpack a Zip with full control over the operation](#unpack-a-zip-with-full-control-over-the-operation)  
+[[Unpack a Zip with full control over the operation]]   
 [Unpack a Zip - including embedded zips - and re-pack into a new zip or memorystream](#unpack-a-zip---including-embedded-zips---and-re-pack-into-a-new-zip-or-memorystream)  
 [Unpack a zip using ZipInputStream (eg for Unseekable input streams)](#unpack-a-zip-using-zipinputstream-eg-for-unseekable-input-streams)  
 [Download and Unpack a zip from an FTP server with recovery](#download-and-unpack-a-zip-from-an-ftp-server-with-recovery)  
 
 
 
-# Unpack a Zip with full control over the operation
 
-This sample illustrates many aspects:
-* skipping directory entries
-* controlling the folder where the output is placed
-* passwords
-* exception handling, closing disk files, and efficient use of memory.
-
-While this example is purely disk files, scroll down where other inputs and outputs such as memory stream are covered.
-
-
-```csharp
-using ICSharpCode.SharpZipLib.Core;
-using ICSharpCode.SharpZipLib.Zip;
-
-public void ExtractZipFile(string archiveFilenameIn, string password, string outFolder) {
-	ZipFile zf = null;
-	try {
-		FileStream fs = File.OpenRead(archiveFilenameIn);
-		zf = new ZipFile(fs);
-		if (!String.IsNullOrEmpty(password)) {
-			zf.Password = password;		// AES encrypted entries are handled automatically
-		}
-		foreach (ZipEntry zipEntry in zf) {
-			if (!zipEntry.IsFile) {
-				continue;			// Ignore directories
-			}
-			String entryFileName = zipEntry.Name;
-			// to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
-			// Optionally match entrynames against a selection list here to skip as desired.
-			// The unpacked length is available in the zipEntry.Size property.
-
-			byte[] buffer = new byte[4096];		// 4K is optimum
-			Stream zipStream = zf.GetInputStream(zipEntry);
-
-			// Manipulate the output filename here as desired.
-			String fullZipToPath = Path.Combine(outFolder, entryFileName);
-			string directoryName = Path.GetDirectoryName(fullZipToPath);
-			if (directoryName.Length > 0)
-				Directory.CreateDirectory(directoryName);
-
-			// Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
-			// of the file, but does not waste memory.
-			// The "using" will close the stream even if an exception occurs.
-			using (FileStream streamWriter = File.Create(fullZipToPath)) {
-				StreamUtils.Copy(zipStream, streamWriter, buffer);
-			}
-		}
-	} finally {
-		if (zf != null) {
-			zf.IsStreamOwner = true; // Makes close also shut the underlying stream
-			zf.Close(); // Ensure we release resources
-		}
-	}
-}
-```
-
-
-```vb
-Imports ICSharpCode.SharpZipLib.Core
-Imports ICSharpCode.SharpZipLib.Zip
-
-Public Sub ExtractZipFile(archiveFilenameIn As String, password As String, outFolder As String)
-	Dim zf As ZipFile = Nothing
-	Try
-		Dim fs As FileStream = File.OpenRead(archiveFilenameIn)
-		zf = New ZipFile(fs)
-		If Not [String].IsNullOrEmpty(password) Then	' AES encrypted entries are handled automatically
-			zf.Password = password
-		End If
-		For Each zipEntry As ZipEntry In zf
-			If Not zipEntry.IsFile Then		' Ignore directories
-				Continue For
-			End If
-			Dim entryFileName As [String] = zipEntry.Name
-			' to remove the folder from the entry:- entryFileName = Path.GetFileName(entryFileName);
-			' Optionally match entrynames against a selection list here to skip as desired.
-			' The unpacked length is available in the zipEntry.Size property.
-
-			Dim buffer As Byte() = New Byte(4095) {}	' 4K is optimum
-			Dim zipStream As Stream = zf.GetInputStream(zipEntry)
-
-			' Manipulate the output filename here as desired.
-			Dim fullZipToPath As [String] = Path.Combine(outFolder, entryFileName)
-			Dim directoryName As String = Path.GetDirectoryName(fullZipToPath)
-			If directoryName.Length > 0 Then
-				Directory.CreateDirectory(directoryName)
-			End If
-
-			' Unzip file in buffered chunks. This is just as fast as unpacking to a buffer the full size
-			' of the file, but does not waste memory.
-			' The "Using" will close the stream even if an exception occurs.
-			Using streamWriter As FileStream = File.Create(fullZipToPath)
-				StreamUtils.Copy(zipStream, streamWriter, buffer)
-			End Using
-		Next
-	Finally
-		If zf IsNot Nothing Then
-			zf.IsStreamOwner = True		' Makes close also shut the underlying stream
-			' Ensure we release resources
-			zf.Close()
-		End If
-	End Try
-End Sub
-```
 
 
 	
