@@ -17,38 +17,39 @@ public void ExtractZipFile(string archivePath, string password, string outFolder
 
     using(Stream fsInput = File.OpenRead(archivePath)) 
     using(zf = new ZipFile(fs)){
-    if (!String.IsNullOrEmpty(password)) {
-        // AES encrypted entries are handled automatically
-        zf.Password = password;
-    }
-    foreach (ZipEntry zipEntry in zf) {
-        if (!zipEntry.IsFile) {
-            // Ignore directories
-            continue;
+        if (!String.IsNullOrEmpty(password)) {
+            // AES encrypted entries are handled automatically
+            zf.Password = password;
         }
-        String entryFileName = zipEntry.Name;
-        // to remove the folder from the entry:
-        //entryFileName = Path.GetFileName(entryFileName);
-        // Optionally match entrynames against a selection list here
-        // to skip as desired.
-        // The unpacked length is available in the zipEntry.Size property.		
+        foreach (ZipEntry zipEntry in zf) {
+            if (!zipEntry.IsFile) {
+                // Ignore directories
+                continue;
+            }
+            String entryFileName = zipEntry.Name;
+            // to remove the folder from the entry:
+            //entryFileName = Path.GetFileName(entryFileName);
+            // Optionally match entrynames against a selection list here
+            // to skip as desired.
+            // The unpacked length is available in the zipEntry.Size property.
 
-        // Manipulate the output filename here as desired.
-        var fullZipToPath = Path.Combine(outFolder, entryFileName);
-        var directoryName = Path.GetDirectoryName(fullZipToPath);
-        if (directoryName.Length > 0) {
-            Directory.CreateDirectory(directoryName);
-        }
+            // Manipulate the output filename here as desired.
+            var fullZipToPath = Path.Combine(outFolder, entryFileName);
+            var directoryName = Path.GetDirectoryName(fullZipToPath);
+            if (directoryName.Length > 0) {
+                Directory.CreateDirectory(directoryName);
+            }
 
-        // 4K is optimum
-        var buffer = new byte[4096];
+            // 4K is optimum
+            var buffer = new byte[4096];
 
-        // Unzip file in buffered chunks. This is just as fast as unpacking
-        // to a buffer the full size of the file, but does not waste memory.
-        // The "using" will close the stream even if an exception occurs.
-        using(var zipStream = zf.GetInputStream(zipEntry))
-        using (Stream fsOutput = File.Create(fullZipToPath)) {
-            StreamUtils.Copy(zipStream, streamWriter, buffer);
+            // Unzip file in buffered chunks. This is just as fast as unpacking
+            // to a buffer the full size of the file, but does not waste memory.
+            // The "using" will close the stream even if an exception occurs.
+            using(var zipStream = zf.GetInputStream(zipEntry))
+            using (Stream fsOutput = File.Create(fullZipToPath)) {
+                StreamUtils.Copy(zipStream, streamWriter, buffer);
+            }
         }
     }
 }
