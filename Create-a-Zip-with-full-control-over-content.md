@@ -1,3 +1,5 @@
+[[Code Reference]] / [[Zip Samples]] / Create a Zip with full control over content
+
 This sample illustrates many aspects:
 * multiple entries
 * entry name correction
