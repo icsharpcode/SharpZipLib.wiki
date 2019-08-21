@@ -4,7 +4,7 @@
 This sample concentrates on the differences for memorystream output, the most important of which is setting IsStreamOwner = false so that the Close (which is needed to finish up the output) does not close the underlying memorystream.
 For multiple entries, passwords, etc, see the code sample above.
 
-
+### C#
 ```csharp
 using ICSharpCode.SharpZipLib.Zip;
 
@@ -43,8 +43,7 @@ public MemoryStream CreateToMemoryStream(MemoryStream memStreamIn, string zipEnt
 
 }
 ```
-
-
+### Visual Basic
 ```vb
 Imports ICSharpCode.SharpZipLib.Zip
 
