@@ -17,10 +17,12 @@ public void ExtractZipFile(string archivePath, string password, string outFolder
 
     using(Stream fsInput = File.OpenRead(archivePath)) 
     using(zf = new ZipFile(fs)){
+        
         if (!String.IsNullOrEmpty(password)) {
             // AES encrypted entries are handled automatically
             zf.Password = password;
         }
+
         foreach (ZipEntry zipEntry in zf) {
             if (!zipEntry.IsFile) {
                 // Ignore directories
