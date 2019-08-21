@@ -22,7 +22,8 @@ public void UnzipFromStream(Stream zipStream, string outFolder)
             var entryFileName = zipEntry.Name;
             // To remove the folder from the entry:
             //var entryFileName = Path.GetFileName(entryFileName);
-            // Optionally match entrynames against a selection list here to skip as desired.
+            // Optionally match entrynames against a selection list here
+            // to skip as desired.
             // The unpacked length is available in the zipEntry.Size property.
 
             // 4K is optimum
