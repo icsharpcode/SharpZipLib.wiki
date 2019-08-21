@@ -17,4 +17,11 @@
 - [[Download and Unpack a zip from an FTP server with recovery]]
 
 ## [[FastZip]]
+- [Create a Zip File using FastZip](FastZip#createAZipFile)
+  - [fileFilter parameter](FastZip#usingFileFilter)
+  - [Progress Events](FastZip#progressEvents)
+- [Extract a Zip File using FastZip](FastZip#extractAZipFile)
+  - [Name Filter and Confirm Overwrite](FastZip#extractWithFilterOverwrite)
+
 ## [[Updating a Zip File|Updating]]
+- [](Updating#)
