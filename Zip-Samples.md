@@ -1,4 +1,4 @@
-[[(Back to Code Reference main page)|Code Reference]]
+[[Code Reference]] / Zip Samples
 
 **How to use SharpZipLib to work with Zip files**
 
@@ -7,7 +7,7 @@ You may need to combine parts of each sample for your application.
 
 Table of Contents on this page
 
-[Create a Zip with full control over contents](./Create-a-Zip-with-full-control-over-content)  
+[[Create a Zip with full control over content]]  
 [Create a Zip from/to a memory stream or byte array](#create-a-zip-fromto-a-memory-stream-or-byte-array)  
 [Create a Zip as a browser download attachment in IIS](#create-a-zip-as-a-browser-download-attachment-in-iis)  
 [Unpack a Zip with full control over the operation](#unpack-a-zip-with-full-control-over-the-operation)  
