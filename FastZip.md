@@ -1,6 +1,6 @@
 This page shows how to create and extract zip files using the FastZip class.
 
-#  How to create a Zip File 
+#  <a id="createAZipFile"></a> How to create a Zip File 
 
 ```csharp
 FastZip fastZip = new FastZip();
@@ -10,7 +10,7 @@ string filter = null; // Dont filter any files at all
 fastZip.CreateZip("fileName.zip", @"C:\SourceDirectory", recurse, filter);
 ```
 
-## Using the fileFilter parameter 
+## <a id="usingFileFilter"></a> Using the fileFilter parameter 
 
 If the file filter is not a null string, it is interpreted as a list of one or more [regular expressions](http://tinyurl.com/NetRegExpV2) which is tested against each file name.
 
@@ -51,7 +51,7 @@ string fileFilter = @"\\LogFile.txt$";
 string fileFilter = "\\\\LogFile.txt$";
 ```
 
-# Create a zip with FastZip using progress events
+# <a id="progressEvents"></a> Create a zip with FastZip using progress events
 
 You can set events which will fire on each file. This gives you the opportunity to display a progress notification, and to decide whether to stop.
 
@@ -103,7 +103,7 @@ public void TestFastZipCreate(string backupFolderPath) {
 ```
 
 
-#  How to extract a Zip File using FastZip
+# <a id="extractAZipFile"></a> How to extract a Zip File using FastZip
 
 ### C\#
 ```csharp
@@ -132,7 +132,7 @@ public void TestFastZipCreate(string backupFolderPath) {
     End Sub
 ```
 
-#  How to extract a Zip File using FastZip with Name Filter and Confirm Overwrite
+# <a id="extractWithFilterOverwrite"></a> How to extract a Zip File using FastZip with Name Filter and Confirm Overwrite
 
 ### C\#
 ```csharp
