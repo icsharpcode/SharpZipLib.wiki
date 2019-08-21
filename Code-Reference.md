@@ -24,4 +24,5 @@
   - [Name Filter and Confirm Overwrite](FastZip#extractWithFilterOverwrite)
 
 ## [[Updating a Zip File|Updating]]
-- [](Updating#)
+- [Basic updating of a Zip file](Updating#basic-updating-of-a-zip-file)
+- [Updating a Zip file in memory](Updating#updating-a-zip-file-in-memory)
