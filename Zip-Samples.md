@@ -1,6 +1,6 @@
-# [[Code Reference]] / Zip Samples
+[[Code Reference]] / Zip Samples
 
-**How to use SharpZipLib to work with Zip files**
+### How to use SharpZipLib to work with Zip files
 
 These samples try to cover the range of situations you will encounter.
 You may need to combine parts of each sample for your application.
