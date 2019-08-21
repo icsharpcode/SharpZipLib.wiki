@@ -1,4 +1,12 @@
 ## [[GZip and Tar Samples]]
+* [Extract the file within a GZip](GZip-and-Tar-Samples#anchorExtract)  
+* [Simple full extract from a Tar archive](GZip-and-Tar-Samples#anchorTar)  
+* [Simple full extract from a TGZ or .Tar.GZip archive](GZip-and-Tar-Samples#anchorTGZ)  
+* [Extract from a Tar with full control](GZip-and-Tar-Samples#extractFull)  
+* [Create a TGZ (.tar.gz)](GZip-and-Tar-Samples#createTGZ)  
+* [Create a TAR or TGZ with control over filenames and data source](GZip-and-Tar-Samples#createFull)  
+* [Updating files within a .tgz](GZip-and-Tar-Samples#anchorUpdate)
+
 ## [[Zip Samples]]
 - [[Create a Zip with full control over content]]  
 - [[Create a Zip from/to a memory stream or byte array]]  
