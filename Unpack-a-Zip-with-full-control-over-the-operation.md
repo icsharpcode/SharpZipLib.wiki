@@ -50,7 +50,7 @@ public void ExtractZipFile(string archivePath, string password, string outFolder
             // The "using" will close the stream even if an exception occurs.
             using(var zipStream = zf.GetInputStream(zipEntry))
             using (Stream fsOutput = File.Create(fullZipToPath)) {
-                StreamUtils.Copy(zipStream, streamWriter, buffer);
+                StreamUtils.Copy(zipStream, fsOutput , buffer);
             }
         }
     }
