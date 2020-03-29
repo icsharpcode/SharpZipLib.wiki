@@ -2,22 +2,22 @@ Frequently Asked Questions for the Sharp Zip compression library
 
 [[Back to SharpZipLib - Main Page|Home]]
 
-###  FAQs 
+##  FAQs 
 
-#### What formats does SharpZipLib support?
+### What formats does SharpZipLib support?
 
 Sharpzip supports Zip files using both stored and deflate compression methods and also supports old (PKZIP 2.0) style and AES encryption, tar with GNU long filename extensions, gzip, zlib and raw deflate, as well as BZip2.
 
 Zip64 is supported while Deflate64 is not yet supported. AES is supported for encryption and decryption except for the ZipInputStream class (use ZipFile with an input stream until this is completed). 
 
-#### Where can I find the documentation?
+### Where can I find the documentation?
 The documentation generated from the source code is available at [https://icsharpcode.github.io/SharpZipLib/help/api/](https://icsharpcode.github.io/SharpZipLib/help/api/)
 
-#### Can I use SharpZipLib in my commercial application?
+### Can I use SharpZipLib in my commercial application?
 
 Yes you can, SharpZipLib is now [MIT licensed](https://github.com/icsharpcode/SharpZipLib/blob/master/LICENSE.txt).
 
-#### How do I compress/decompress files in memory?
+### How do I compress/decompress files in memory?
 
 Use a memory stream when creating the Zip stream!
 
@@ -36,7 +36,7 @@ See the framework class library help for more information.
 
 
 
-#### Windows XP explorer doesnt show my files, whats wrong?
+### Windows XP explorer doesnt show my files, whats wrong?
 
 To allow the windows built in Zip handling to show details in a Zip file the entries must use relative paths. A relative path should start with a name like example.txt or subdir/a.dat.
 
@@ -60,7 +60,7 @@ You can read about the attachment manager in this [Microsoft knowledge base arti
 
 Some people have reported problems with network drives so try shifting the file to a local drive if nothing else works.
 
-#### How can I create a Zip file without folders?
+### How can I create a Zip file without folders?
 
 Remove the path portion of the filename used to create a ZipEntry before it is added to a ZipOutputStream
 
@@ -68,7 +68,7 @@ Remove the path portion of the filename used to create a ZipEntry before it is a
 ZipEntry entry = new ZipEntry(Path.GetFileName(fullPath));
 ```
 
-#### My decompressed files are invalid whats wrong?
+### My decompressed files are invalid whats wrong?
 
 When reading from streams you should keep reading until the end of the stream has been reached. Do not assume that because you provide a buffer big enough that it will be filled in a single read. When a read returns 0 the end of the stream has been reached.
 
@@ -77,7 +77,7 @@ StreamUtils.Copy(sourceStream, destinationStream, new byte[2048]);
 ```
 
 
-#### How do I process a large file without using lots of memory?
+### How do I process a large file without using lots of memory?
 
 Using code similar to that shown below will do the job.
 
@@ -86,24 +86,24 @@ StreamUtils.Copy(sourceStream, destinationStream, new byte[2048]);
 ```
 
 
-#### I get an exception Wrong Local Header Signature what is wrong?
+### I get an exception Wrong Local Header Signature what is wrong?
 
 The exception is thrown when trying to read a local file entry header and the expected signature isnt found. The file may actually be corrupt but check the version of SharpZip you are using as many fixes have been made in this area.
 
-#### How to use ZLib style compression?
+### How to use ZLib style compression?
 
 Use InflaterInputStream and DeflaterOutputStream classes. The classes Inflater and Deflater are not recommended as they are very low level.
 
 
-#### I am using a French (Japanese, Greek, ...) version of windows how do I create Zip files with accents or non ASCII characters?
+### I am using a French (Japanese, Greek, ...) version of windows how do I create Zip files with accents or non ASCII characters?
 
 This should happen automatically in most cases. The key is to set the appropriate code page via the property `ZipStrings.DefaultCodePage` before compressing or decompressing any files. For many European countries code page 850 will work fine.
 
-#### Can I create TAR entries with long filenames?
+### Can I create TAR entries with long filenames?
 
 Yes, the library supports GNU extensions that allow long filenames. This happens automatically when a long name is detected.
 
-#### How do I add an empty folder to a Zip file?
+### How do I add an empty folder to a Zip file?
 
 Create an entry whose name has a trailing slash ('/') character and add it to the Zip file.
 
@@ -116,7 +116,7 @@ Create an entry whose name has a trailing slash ('/') character and add it to th
 ```
 
 
-#### Can I do Zip64 with SharpZipLib?
+### Can I do Zip64 with SharpZipLib?
 
 Yes SharpZipLib handles Zip64 extensions. NOTE that XP's built in compression does not however handle this currently.
 
@@ -124,7 +124,7 @@ Yes SharpZipLib handles Zip64 extensions. NOTE that XP's built in compression do
 The version of sharp zip found doesnt match the version your program was compiled against. The quick fix is to recompile with the latest version of the library. Alternatively you can alter the configuration for the application, see the microsoft help on how to do this.
 
 
-#### I get a header checksum exception thrown when trying to inflate data.  Any tips?
+### I get a header checksum exception thrown when trying to inflate data.  Any tips?
 
 Rather than `new InflaterInputStream(stream);`
 
@@ -133,7 +133,7 @@ try `new InflaterInputStream(stream, new Inflater(true));`
 The first form does gzip the second does deflate.
 
 
-### Some handy non FAQ information (Zip file formats)
+## Some handy non FAQ information (Zip file formats)
 
 [Info zips application note(older but has lots of extra information)](http://www.info-zip.org/pub/infozip/doc/appnote-iz-latest.zip)
 
