@@ -14,8 +14,8 @@ Zip64 is supported while Deflate64 is not yet supported. AES is supported for en
 
 **Can I use SharpZipLib in my commercial application?**
 
-Yes you can, SharpZipLib is now [MIT licensed](https://github.com/icsharpcode/SharpZipLib/blob/master/LICENSE.txt).
-For a summary of what that means, [ChooseALicense.com has nice overview](https://choosealicense.com/licenses/mit/)
+Yes you can, SharpZipLib is now [MIT licensed](https://github.com/icsharpcode/SharpZipLib/blob/master/LICENSE.txt).  
+For a summary of what that means, ChooseALicense has nice [overview](https://choosealicense.com/licenses/mit/).
 
 
 **How do I compress/decompress files in memory?**
