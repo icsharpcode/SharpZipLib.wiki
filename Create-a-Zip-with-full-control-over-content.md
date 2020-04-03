@@ -51,7 +51,7 @@ private void CompressFolder(string path, ZipOutputStream zipStream, int folderOf
         // Make the name in zip based on the folder
         var entryName = filename.Substring(folderOffset);
 
-        // Remove drive from name and fixe slash direction
+        // Remove drive from name and fix slash direction
         entryName = ZipEntry.CleanName(entryName); 
 
         var newEntry = new ZipEntry(entryName);
