@@ -40,7 +40,7 @@ var dataBytes = new byte[] { 0x49, 0xe2, 0x9d, 0xa4, 0x5a, 0x49, 0x50 };
 using (var fs = File.Create("data.zip"))
 using (var outStream = new ZipOutputStream(fs))
 {
-    outStream.PutNextEntry(new ZipEntry("content.html"));
+    outStream.PutNextEntry(new ZipEntry("data.bin"));
     outStream.Write(dataBytes);
 }
 ```
