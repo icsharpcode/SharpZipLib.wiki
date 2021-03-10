@@ -15,8 +15,8 @@ using ICSharpCode.SharpZipLib.Zip;
 
 public void ExtractZipFile(string archivePath, string password, string outFolder) {
 
-    using(Stream fsInput = File.OpenRead(archivePath)) 
-    using(zf = new ZipFile(fs)){
+    using(var fsInput = File.OpenRead(archivePath)) 
+    using(var zf = new ZipFile(fsInput)){
         
         if (!String.IsNullOrEmpty(password)) {
             // AES encrypted entries are handled automatically
