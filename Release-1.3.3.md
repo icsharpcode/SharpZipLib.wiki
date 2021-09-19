@@ -1,0 +1,1 @@
+Minor release containing a single security fix.
