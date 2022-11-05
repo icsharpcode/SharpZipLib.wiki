@@ -1,12 +1,12 @@
 New patch release that mainly fixes issues with the changes in v1.4.0.
 
-## ZIP String Encoding
+## ZIP String Encoding:
 
 Further iteration on the StringCodec API, since the released version was confusing to use and in some cases could not be used without causing deprecation warnings.
 
 * 🐛 [#778](https://github.com/icsharpcode/SharpZipLib/pull/778) `zip` __cleanup/fix of StringCodec__ by [_nils måsén_](https://github.com/piksel)
 
-## TAR
+## TAR:
 
 Two issues that could cause deadlocks was found in v1.4.0, one due to a typo in the async implementation and one due to a buffer not being cleared.
 
