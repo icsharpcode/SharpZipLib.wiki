@@ -1,4 +1,5 @@
 **Information**
+* [[Release 1.4.2]]
 * [[Release 1.4.1]]
 * [[Release 1.4.0]]
 * [[Release 1.3.3]]
